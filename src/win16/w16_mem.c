@@ -173,7 +173,13 @@ int global_free(uint16_t h) {
     return 0;
 }
 
-uint32_t global_size(uint16_t h) { GBlk *b = gb(h); return b ? b->size : 0; }
+/* the logical size: a DGROUP has 64 KB of backing but is only as large as its limit says */
+uint32_t global_size(uint16_t h) {
+    GBlk *b = gb(h);
+    if (!b) return 0;
+    uint32_t lim = C->ldt[(h | 7) >> 3].limit + 1;
+    return lim < b->size ? lim : b->size;
+}
 uint32_t global_base(uint16_t h) { GBlk *b = gb(h); return b ? b->lin : 0; }
 
 uint16_t global_handle(uint16_t sel) {
@@ -221,24 +227,45 @@ int local_init(uint16_t sel, uint16_t start, uint16_t end) {
     return 1;
 }
 
+/* grow the heap at the end of its segment, as Windows grows DGROUP */
+static int local_grow(LHeap *h, uint16_t need) {
+    uint32_t newend = (uint32_t)h->end + need + 0x400;
+    if (newend > 0xFFF0) newend = 0xFFF0;
+    if (newend <= h->end) return 0;
+    LBlk *last = &h->b[h->n - 1];
+    uint16_t add = (uint16_t)(newend - h->end);
+    if (!last->used && last->off + last->size == h->end) last->size = (uint16_t)(last->size + add);
+    else {
+        if (h->n == h->cap) { h->cap *= 2; h->b = realloc(h->b, (size_t)h->cap * sizeof(LBlk)); }
+        h->b[h->n].off = h->end; h->b[h->n].size = add; h->b[h->n].used = 0; h->n++;
+    }
+    h->end = (uint16_t)newend;
+    X86Desc *d = &C->ldt[h->sel >> 3];
+    if (d->limit < newend) d->limit = newend;
+    return 1;
+}
+
 uint16_t local_alloc(uint16_t sel, uint16_t flags, uint16_t size) {
     LHeap *h = lheap(sel);
     if (!h || !h->b) return 0;
     size = (uint16_t)((size + 3) & ~3);
     if (!size) size = 4;
-    for (int i = 0; i < h->n; i++) {
-        LBlk *b = &h->b[i];
-        if (b->used || b->size < size) continue;
-        if (b->size > size) {
-            if (h->n == h->cap) { h->cap *= 2; h->b = realloc(h->b, (size_t)h->cap * sizeof(LBlk)); b = &h->b[i]; }
-            memmove(h->b + i + 2, h->b + i + 1, (size_t)(h->n - i - 1) * sizeof(LBlk));
-            h->b[i + 1].off = (uint16_t)(b->off + size); h->b[i + 1].size = (uint16_t)(b->size - size); h->b[i + 1].used = 0;
-            h->n++;
-            b->size = size;
+    for (int pass = 0; pass < 2; pass++) {
+        if (pass && !local_grow(h, size)) break;
+        for (int i = 0; i < h->n; i++) {
+            LBlk *b = &h->b[i];
+            if (b->used || b->size < size) continue;
+            if (b->size > size) {
+                if (h->n == h->cap) { h->cap *= 2; h->b = realloc(h->b, (size_t)h->cap * sizeof(LBlk)); b = &h->b[i]; }
+                memmove(h->b + i + 2, h->b + i + 1, (size_t)(h->n - i - 1) * sizeof(LBlk));
+                h->b[i + 1].off = (uint16_t)(b->off + size); h->b[i + 1].size = (uint16_t)(b->size - size); h->b[i + 1].used = 0;
+                h->n++;
+                b->size = size;
+            }
+            b->used = 1;
+            if (flags & 0x40) memset(C->mem + x86_sel_base(C, sel | 7) + b->off, 0, size);
+            return b->off;
         }
-        b->used = 1;
-        if (flags & 0x40) memset(C->mem + x86_sel_base(C, sel | 7) + b->off, 0, size);
-        return b->off;
     }
     return 0;
 }

@@ -27,3 +27,6 @@ __pycache__/
 *.obj
 *.o
 *.log
+
+# local debugging aids derived from the game's code (never committed)
+tools/debug/

@@ -558,6 +558,10 @@ void x86_interpret(X86 *c) {
                 if (c->stop || x86_cs_is_thunk(c)) return;
             }
         }
+        if (c->nbrk) {
+            uint32_t here = ((uint32_t)c->sreg[X86_CS] << 16) | c->ip;
+            for (int k = 0; k < c->nbrk; k++) if (c->brk[k] == here && c->on_brk) c->on_brk(c);
+        }
         if (step(c)) return;
     }
 }

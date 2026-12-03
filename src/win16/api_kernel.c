@@ -88,8 +88,24 @@ static void GlobalHandle(ApiCall *a) {
 }
 static void GlobalCompact(ApiCall *a) { arg_l(a); ret_l(a, mem_free_bytes()); }
 static void GetFreeSpace(ApiCall *a) { arg_w(a); ret_l(a, mem_free_bytes()); }
-static void GlobalDOSAlloc(ApiCall *a) { uint32_t sz = arg_l(a); uint16_t s = global_alloc(0, sz); ret_l(a, farret(s, s)); }
-static void GlobalDOSFree(ApiCall *a) { uint16_t s = arg_w(a); global_free(s); ret_w(a, 0); }
+/* conventional memory (below 1 MB): Windows 3.1 typically had about 400 KB of it free */
+#define DOS_POOL (400u * 1024)
+static uint32_t dos_used;
+static void GlobalDOSAlloc(ApiCall *a) {
+    uint32_t sz = arg_l(a);
+    if (!sz || dos_used + sz > DOS_POOL) { ret_l(a, 0); return; }
+    uint16_t s = global_alloc(0, sz);
+    if (!s) { ret_l(a, 0); return; }
+    dos_used += global_size(s);
+    uint16_t para = (uint16_t)(0x2000 + (dos_used >> 4));   /* plausible real-mode segment */
+    ret_l(a, farret(para, s));
+}
+static void GlobalDOSFree(ApiCall *a) {
+    uint16_t s = arg_w(a);
+    uint32_t sz = global_size(s);
+    if (sz && !global_free(s)) { dos_used -= sz < dos_used ? sz : dos_used; ret_w(a, 0); return; }
+    ret_w(a, s);
+}
 static void GlobalPageLock(ApiCall *a) { arg_w(a); ret_w(a, 1); }
 static void GlobalPageUnlock(ApiCall *a) { arg_w(a); ret_w(a, 0); }
 static void LockSegment(ApiCall *a) { uint16_t s = arg_w(a); ret_w(a, s == 0xFFFF ? C->sreg[X86_DS] : s); }

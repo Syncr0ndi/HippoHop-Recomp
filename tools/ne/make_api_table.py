@@ -21,8 +21,7 @@ def main():
     for fn, mod in MODS.items():
         for line in open(os.path.join(src, fn + ".spec"), encoding="utf-8"):
             line = line.split("#")[0].strip()
-            m = re.match(r"^(\d+)\s+(pascal|pascal -ret16|stub|variable|equate|cdecl|pascal -register|"
-                         r"pascal -ret16 -register|pascal -i386 -register)?\s*(.*)$", line)
+            m = re.match(r"^(\d+)\s+(pascal|stub|variable|equate|cdecl|varargs)?\s*(.*)$", line)
             if not m or not m.group(2):
                 continue
             ordn, conv, rest = int(m.group(1)), m.group(2), m.group(3)
@@ -35,10 +34,13 @@ def main():
                 continue
             name, args = mm.group(1), mm.group(2).split()
             nb = sum(SIZE.get(a, 0) for a in args)
+            if conv in ("cdecl", "varargs"):
+                nb = -2          # caller pops the arguments
+            name = name.lstrip("_") if name in ("_wsprintf",) else name
             out.append((mod, ordn, name, nb, " ".join(args) or "-"))
     dst = os.path.join(os.path.dirname(__file__), "win16_api.txt")
     with open(dst, "w", encoding="utf-8", newline="\n") as f:
-        f.write("# module ordinal name argbytes(-1=not a function) args\n")
+        f.write("# module ordinal name argbytes(-1 = not a function, -2 = cdecl: caller pops) args\n")
         f.write("# Source: Wine project .spec files (ordinals, names, argument types only).\n")
         for r in out:
             f.write(f"{r[0]} {r[1]} {r[2]} {r[3]} {r[4]}\n")

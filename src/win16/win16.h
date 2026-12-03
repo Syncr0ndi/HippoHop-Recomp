@@ -22,13 +22,20 @@ typedef struct ApiCall {
     uint32_t pos;          /* SS offset of the next argument to read (args are read first to last) */
     int argbytes;
     int no_ret;            /* handler did its own return / control transfer */
+    int cdecl_;            /* C calling convention: arguments read upwards, caller pops */
     const char *name;
 } ApiCall;
 typedef void (*ApiFn)(ApiCall *a);
 
-static inline uint16_t arg_w(ApiCall *a) { a->pos -= 2; return rd16(a->c, X86_SS, a->pos & 0xFFFF); }
+static inline uint16_t arg_w(ApiCall *a) {
+    if (a->cdecl_) { uint16_t v = rd16(a->c, X86_SS, a->pos & 0xFFFF); a->pos += 2; return v; }
+    a->pos -= 2; return rd16(a->c, X86_SS, a->pos & 0xFFFF);
+}
 static inline int16_t arg_sw(ApiCall *a) { return (int16_t)arg_w(a); }
-static inline uint32_t arg_l(ApiCall *a) { a->pos -= 4; return rd32(a->c, X86_SS, a->pos & 0xFFFF); }
+static inline uint32_t arg_l(ApiCall *a) {
+    if (a->cdecl_) { uint32_t v = rd32(a->c, X86_SS, a->pos & 0xFFFF); a->pos += 4; return v; }
+    a->pos -= 4; return rd32(a->c, X86_SS, a->pos & 0xFFFF);
+}
 /* far pointer argument -> host pointer (NULL for a null far pointer) */
 void *arg_p(ApiCall *a);
 static inline void ret_w(ApiCall *a, uint16_t v) { a->c->r[X86_AX].w = v; }
@@ -111,6 +118,20 @@ void ne_start_exe(NEMod *m, const char *cmdline);    /* set up registers for the
 uint32_t ne_proc_address(NEMod *m, uint16_t ordinal); /* sel:off or 0 */
 uint32_t ne_proc_by_name(NEMod *m, const char *name);
 NEMod *win16_module_by_handle(uint16_t h);           /* hModule or hInstance */
+const uint8_t *ne_resource(NEMod *m, uint16_t type, const char *type_name, uint16_t id, const char *name, uint32_t *size);
+
+/* host side of the window system (set by the app; NULL = headless defaults) */
+typedef struct {
+    void (*pump)(void);                       /* poll host input; calls user_input_* */
+    void (*present)(void);                    /* show g_screen with g_syspal */
+    int (*message_box)(const char *text, const char *caption, unsigned type);
+    void (*set_cursor_visible)(int visible);
+} UserHost;
+extern UserHost user_host;
+void user_input_mouse(int x, int y, int buttons_down, int buttons_up);   /* screen coordinates */
+void user_input_key(int vk, int down, int scancode);
+void user_input_char(int ch);
+void user_present_if_due(void);
 
 void win16_init(X86 *c, const char *game_dir);
 void win16_thunk(X86 *c);

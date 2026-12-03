@@ -6,7 +6,9 @@
  *
  * Environment: HIPPO_APITRACE=1 (log every Windows call), HIPPO_LOADTRACE=1 (module layout).
  */
+#include "gdi.h"
 #include "iso9660.h"
+#include "png_write.h"
 #include "u8file.h"
 #include "win16.h"
 #include "x86.h"
@@ -14,6 +16,68 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+static const char *shots_dir;
+static int shot_every = 30;
+static unsigned shot_n;
+static uint32_t frame_digest;
+static unsigned max_frames;
+static X86 *cpu;
+
+/* headless presentation: digest of every frame, PNG every N frames */
+static void present(void) {
+    uint32_t h = 2166136261u;
+    for (int i = 0; i < SCREEN_W * SCREEN_H; i++) h = (h ^ g_screen.px[i]) * 16777619u;
+    for (int i = 0; i < 256; i++) h = (h ^ g_syspal[i]) * 16777619u;
+    frame_digest = h;
+    if (max_frames && g_frames + 1 >= max_frames) cpu->stop = 1;
+    if (shots_dir && (shot_n++ % (unsigned)shot_every) == 0) {
+        static uint32_t argb[SCREEN_W * SCREEN_H];
+        for (int i = 0; i < SCREEN_W * SCREEN_H; i++) argb[i] = 0xFF000000u | g_syspal[g_screen.px[i]];
+        char path[600];
+        snprintf(path, sizeof path, "%s/frame_%05u.png", shots_dir, g_frames);
+        png_write_argb(path, argb, SCREEN_W, SCREEN_H, 1);
+    }
+}
+
+/* HIPPO_LZWDUMP=dir: dump inputs and output of JUNGR02's image decoder (1:265A .. 1:26D1)
+ * for checking the interpreter against tools/debug/lzw_ref.py */
+static const char *lzw_dir;
+static int lzw_n;
+static uint32_t lzw_dst, lzw_outsize;
+static uint16_t lzw_cs;
+static void dumpf(const char *name, int n, const void *p, size_t len) {
+    char path[600];
+    snprintf(path, sizeof path, "%s/%03d_%s.bin", lzw_dir, n, name);
+    FILE *f = fopen(path, "wb");
+    if (f) { fwrite(p, 1, len, f); fclose(f); }
+}
+static void on_brk(X86 *c) {
+    static int calls;
+    if (c->ip == 0x265A) {
+        calls++;
+        if (getenv("HIPPO_LZWLOG"))
+            fprintf(stderr, "[lzw] call %d len %u out %u frame %u\n", calls, rd32(c, X86_SS, (uint16_t)(SP_ + 2)),
+                    rd32(c, X86_SS, (uint16_t)(SP_ + 6)), g_frames);
+    }
+    if (lzw_n >= 400 || (getenv("HIPPO_LZWSKIP") && calls <= atoi(getenv("HIPPO_LZWSKIP")))) return;
+    if (c->ip == 0x265A) {
+        uint16_t sp = SP_;
+        uint32_t len = rd32(c, X86_SS, (uint16_t)(sp + 2)), outsize = rd32(c, X86_SS, (uint16_t)(sp + 6));
+        uint32_t src = rd32(c, X86_SS, (uint16_t)(sp + 10)), dst = rd32(c, X86_SS, (uint16_t)(sp + 14));
+        uint16_t st = rd16(c, X86_SS, (uint16_t)(sp + 18));
+        lzw_dst = dst; lzw_outsize = outsize;
+        dumpf("in", lzw_n, x86_farptr(c, src), len);
+        dumpf("state", lzw_n, c->mem + x86_lin(c, X86_DS, st), 0x40);
+        uint16_t gs = rd16(c, X86_DS, (uint16_t)(st + 2));
+        dumpf("gs", lzw_n, c->mem + x86_sel_base(c, gs), 0x10000);
+        uint32_t meta[3] = { len, outsize, (uint32_t)(int32_t)(int16_t)0 };
+        dumpf("meta", lzw_n, meta, sizeof meta);
+    } else if (c->ip == 0x26D1 && lzw_outsize) {
+        dumpf("out", lzw_n, x86_farptr(c, lzw_dst), lzw_outsize);
+        lzw_n++; lzw_outsize = 0;
+    }
+}
 
 static void list_cb(void *ctx, const char *name, uint32_t size, int is_dir) {
     (void)ctx;
@@ -36,9 +100,16 @@ int main(int argc, char **argv) {
     c->ldt = calloc(X86_LDT_SIZE, sizeof(X86Desc));
     if (!c->mem || !c->ldt) { fprintf(stderr, "out of memory\n"); return 1; }
     x87_init(c);
+    x86_watch_setup();
+    cpu = c;
+    if (getenv("HIPPO_FRAMES")) max_frames = (unsigned)atoi(getenv("HIPPO_FRAMES"));
     c->cycles = 20000;
 
     win16_init(c, argv[1]);
+    shots_dir = getenv("HIPPO_SHOTS");
+    if (getenv("HIPPO_SHOT_EVERY")) shot_every = atoi(getenv("HIPPO_SHOT_EVERY"));
+    if (shots_dir) u8mkdir(shots_dir);
+    user_host.present = present;
     char wdir[600];
     snprintf(wdir, sizeof wdir, "%s/windows", argv[1]);
     u8mkdir(wdir);
@@ -50,11 +121,21 @@ int main(int argc, char **argv) {
         printf("  %-9s %s hinst %04X%s\n", W.mods[i]->name, W.mods[i]->is_system ? "system" : W.mods[i]->file,
                W.mods[i]->hinst, W.mods[i]->is_dll ? "" : " (exe)");
     clock_t t0 = clock();
+    lzw_dir = getenv("HIPPO_LZWDUMP");
+    if (lzw_dir) {
+        NEMod *r = win16_find_module("JUNGR02");
+        u8mkdir(lzw_dir);
+        lzw_cs = r->seg[1].sel;
+        c->brk[0] = ((uint32_t)lzw_cs << 16) | 0x265A;
+        c->brk[1] = ((uint32_t)lzw_cs << 16) | 0x26D1;
+        c->nbrk = 2; c->on_brk = on_brk;
+    }
     if (ne_init_dlls()) return 1;
     printf("DLLs initialised\n");
-    ne_start_exe(exe, "");
+    /* same command line as the original installer's program icon */
+    ne_start_exe(exe, "C:\\HIPPOHOP\\T&PHIPPC.BIN");
     x86_run(c);
-    printf("program ended: exit code %d, %llu instructions, %.2f s\n", W.exit_code,
-           (unsigned long long)c->insns, (double)(clock() - t0) / CLOCKS_PER_SEC);
+    printf("program ended: exit code %d, %llu instructions, %.2f s, %u frames, last frame digest %08X\n",
+           W.exit_code, (unsigned long long)c->insns, (double)(clock() - t0) / CLOCKS_PER_SEC, g_frames, frame_digest);
     return 0;
 }

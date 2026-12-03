@@ -32,3 +32,7 @@ target_link_libraries(hippo_win16 PUBLIC hippo_x86 winmm)
 
 add_executable(hippo_boot_test src/app/boot_test.c)
 target_link_libraries(hippo_boot_test PRIVATE hippo_win16)
+
+# check the CPU helpers against the host processor
+add_executable(hippo_alu_test src/test/alu_test.c)
+target_link_libraries(hippo_alu_test PRIVATE hippo_x86)

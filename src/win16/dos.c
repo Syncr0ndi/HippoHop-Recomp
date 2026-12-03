@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <errno.h>
 #include <windows.h>
 
 #define MAXF 64
@@ -31,6 +32,11 @@ int dos_open_host(const char *dospath, const char *mode, FILE **fp) {
     dos_abs(dospath, a, sizeof a);
     if (win16_host_path(a, h, sizeof h)) return -1;
     *fp = u8fopen(h, mode);
+    if (W.trace_api) {
+        fprintf(stderr, "[file] open \"%s\" -> \"%s\" (%s): %s (errno %d)", dospath, h, mode, *fp ? "ok" : "failed", *fp ? 0 : errno);
+        if (!*fp) { fputs(" bytes:", stderr); for (const char *q = h; *q; q++) fprintf(stderr, " %02X", (unsigned char)*q); }
+        fputs("\n", stderr);
+    }
     return *fp ? 0 : -1;
 }
 

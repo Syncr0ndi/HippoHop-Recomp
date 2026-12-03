@@ -238,8 +238,10 @@ NEMod *ne_load(const char *fname) {
             alloc += m->heap + (m->is_dll ? 0 : m->stack);
             if (alloc > 0x10000) alloc = 0x10000;
         }
-        uint16_t sel = global_alloc(0, alloc);
+        /* DGROUP gets 64 KB of backing so the local heap can grow (LocalAlloc raises the limit) */
+        uint16_t sel = global_alloc(0, i == m->autodata ? 0x10000 : alloc);
         if (!sel) { fprintf(stderr, "%s: out of memory loading segment %d\n", file, i); exit(1); }
+        if (i == m->autodata) W.c->ldt[sel >> 3].limit = alloc - 1;
         X86Desc *ds = &W.c->ldt[sel >> 3];
         ds->flags = (uint16_t)((ds->flags & ~DESC_DATA) | ((fl & 1) ? DESC_DATA : DESC_CODE));
         ds->owner = (uint16_t)(m->index + 1); ds->segnum = (uint16_t)i;
@@ -359,7 +361,8 @@ void ne_start_exe(NEMod *m, const char *cmdline) {
     uint8_t *psp = c->mem + x86_sel_base(c, W.psp_sel);
     psp[0] = 0xCD; psp[1] = 0x20;
     size_t n = strlen(cmdline); if (n > 126) n = 126;
-    psp[0x80] = (uint8_t)n; memcpy(psp + 0x81, cmdline, n); psp[0x81 + n] = 0x0D;
+    /* Windows NUL-terminates the command tail (WinMain's lpCmdLine points at it) */
+    psp[0x80] = (uint8_t)n; memcpy(psp + 0x81, cmdline, n); psp[0x81 + n] = 0; psp[0x82 + n] = 0x0D;
     uint16_t dgroup = m->seg[m->autodata].sel;
     x86_load_seg(c, X86_DS, dgroup);
     x86_load_seg(c, X86_SS, m->ss ? m->seg[m->ss].sel : dgroup);
@@ -370,4 +373,41 @@ void ne_start_exe(NEMod *m, const char *cmdline) {
     SP_ = (uint16_t)(m->sp ? m->sp : (top >= 0x10000 ? 0xFFFE : (top & ~1u)));
     AX_ = 0; BX_ = m->stack; CX_ = m->heap; DI_ = m->hinst; SI_ = 0; BP_ = 0;
     x86_far_jump(c, m->seg[m->entry_cs].sel, m->entry_ip);
+}
+
+/* ---------------------------------------------------------------- resources */
+/* Find a resource in a module's NE resource table. type/id: integer (with the high bit set as
+ * stored in the file) or a name. Returns a pointer into the file image and its size. */
+const uint8_t *ne_resource(NEMod *m, uint16_t type, const char *type_name, uint16_t id, const char *name, uint32_t *size) {
+    if (!m || !m->img) return NULL;
+    const uint8_t *d = m->img;
+    uint32_t ne = U32(d + 0x3C);
+    uint16_t rt = U16(d + ne + 0x24), rn = U16(d + ne + 0x26);
+    if (rt == rn) return NULL;
+    uint32_t p = ne + rt;
+    int shift = U16(d + p); p += 2;
+    while (p + 8 <= m->img_size) {
+        uint16_t tid = U16(d + p), cnt = U16(d + p + 2);
+        if (!tid) break;
+        int tmatch;
+        if (tid & 0x8000) tmatch = !type_name && (tid & 0x7FFF) == type;
+        else {
+            char nm[64]; pstr(d + ne + rt + tid, nm, sizeof nm);
+            tmatch = type_name && ieq(nm, type_name);
+        }
+        p += 8;
+        for (int i = 0; i < cnt; i++, p += 12) {
+            if (!tmatch) continue;
+            uint16_t off = U16(d + p), len = U16(d + p + 2), rid = U16(d + p + 6);
+            int match;
+            if (rid & 0x8000) match = !name && (rid & 0x7FFF) == id;
+            else { char nm[64]; pstr(d + ne + rt + rid, nm, sizeof nm); match = name && ieq(nm, name); }
+            if (match) {
+                uint32_t fo = (uint32_t)off << shift;
+                if (size) *size = (uint32_t)len << shift;
+                return fo < m->img_size ? d + fo : NULL;
+            }
+        }
+    }
+    return NULL;
 }

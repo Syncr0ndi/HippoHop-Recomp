@@ -1,6 +1,7 @@
 /* Host (Win32) helpers, kept apart so the API files can use the Win16 function names. */
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <windows.h>
 
 void host_full_path(const char *in, char *out, size_t n) {
@@ -29,3 +30,51 @@ void host_midi_short(unsigned msg) { if (host_midi) midiOutShortMsg(host_midi, m
 void host_midi_reset(void) { if (host_midi) midiOutReset(host_midi); }
 void host_midi_close(void) { if (host_midi) { midiOutReset(host_midi); midiOutClose(host_midi); host_midi = 0; } }
 unsigned host_time_ms(void) { return timeGetTime(); }
+
+/* ---------------------------------------------------------------- text (Win32 GDI renders, we blit) */
+static HFONT make_font(const unsigned char *lf) {
+    if (!lf) return (HFONT)GetStockObject(SYSTEM_FONT);
+    short h, w, esc, ori, wt;
+    memcpy(&h, lf, 2); memcpy(&w, lf + 2, 2); memcpy(&esc, lf + 4, 2); memcpy(&ori, lf + 6, 2); memcpy(&wt, lf + 8, 2);
+    char face[33]; memcpy(face, lf + 18, 32); face[32] = 0;
+    if (!face[0] && !h) return (HFONT)GetStockObject(SYSTEM_FONT);
+    return CreateFontA(h, w, esc, ori, wt, lf[10], lf[11], lf[12], lf[13], lf[14], lf[15], NONANTIALIASED_QUALITY, lf[17], face);
+}
+
+void host_add_font(const char *path) { AddFontResourceExA(path, FR_PRIVATE, 0); }
+
+/* Draws (or measures, DT_CALCRECT) text. rect: left, top, right, bottom in/out (relative).
+ * Returns the text height; *mask gets a malloc'd w*h coverage map (1 = ink) when drawing. */
+int host_text(const unsigned char *lf, const char *text, int len, unsigned fmt, int rect[4], unsigned char **mask) {
+    HDC dc = CreateCompatibleDC(NULL);
+    HFONT f = make_font(lf), of = (HFONT)SelectObject(dc, f);
+    RECT r = { 0, 0, rect[2] - rect[0], rect[3] - rect[1] };
+    int h;
+    if (fmt & DT_CALCRECT) {
+        h = DrawTextA(dc, text, len, &r, fmt);
+        rect[2] = rect[0] + r.right; rect[3] = rect[1] + r.bottom;
+        if (mask) *mask = NULL;
+    } else {
+        int w = r.right > 0 ? r.right : 1, hh = r.bottom > 0 ? r.bottom : 1;
+        BITMAPINFO bi; memset(&bi, 0, sizeof bi);
+        bi.bmiHeader.biSize = sizeof bi.bmiHeader; bi.bmiHeader.biWidth = w; bi.bmiHeader.biHeight = -hh;
+        bi.bmiHeader.biPlanes = 1; bi.bmiHeader.biBitCount = 32;
+        void *bits = NULL;
+        HBITMAP bm = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &bits, NULL, 0);
+        HBITMAP ob = (HBITMAP)SelectObject(dc, bm);
+        memset(bits, 0, (size_t)w * hh * 4);
+        SetTextColor(dc, RGB(255, 255, 255)); SetBkMode(dc, TRANSPARENT);
+        h = DrawTextA(dc, text, len, &r, fmt);
+        GdiFlush();
+        if (mask) {
+            *mask = malloc((size_t)w * hh);
+            const unsigned *px = bits;
+            for (int i = 0; i < w * hh; i++) (*mask)[i] = (px[i] & 0xFF) > 127;
+        }
+        SelectObject(dc, ob); DeleteObject(bm);
+    }
+    SelectObject(dc, of);
+    if (lf) DeleteObject(f);
+    DeleteDC(dc);
+    return h;
+}

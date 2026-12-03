@@ -63,6 +63,8 @@ struct X86 {
     int32_t cycles;
     uint64_t insns;                 /* instructions interpreted */
     int stop;                       /* set by the host to unwind x86_run */
+    uint32_t brk[4]; int nbrk;      /* debugging: CS:IP breakpoints (cs << 16 | ip) */
+    void (*on_brk)(X86 *c);
 };
 
 /* 8-bit register index (AL CL DL BL AH CH DH BH) */
@@ -97,9 +99,19 @@ static inline uint16_t rd16(X86 *c, int s, uint32_t o) {
 static inline uint32_t rd32(X86 *c, int s, uint32_t o) {
     return rd16(c, s, o) | ((uint32_t)rd16(c, s, o + 2) << 16);
 }
-static inline void wr8(X86 *c, int s, uint32_t o, uint8_t v) { c->mem[x86_lin(c, s, o)] = v; }
+/* debugging write watchpoint (HIPPO_WATCH): x86_watch_len == 0 disables it */
+extern uint32_t x86_watch_len;
+void x86_watch_setup(void);
+void x86_watch_check(X86 *c, uint32_t lin, uint32_t n);
+static inline void wr8(X86 *c, int s, uint32_t o, uint8_t v) {
+    uint32_t a = x86_lin(c, s, o);
+    if (x86_watch_len) x86_watch_check(c, a, 1);
+    c->mem[a] = v;
+}
 static inline void wr16(X86 *c, int s, uint32_t o, uint16_t v) {
-    uint32_t a = x86_lin(c, s, o); c->mem[a] = (uint8_t)v; c->mem[(a + 1) & X86_MEM_MASK] = (uint8_t)(v >> 8);
+    uint32_t a = x86_lin(c, s, o);
+    if (x86_watch_len) x86_watch_check(c, a, 2);
+    c->mem[a] = (uint8_t)v; c->mem[(a + 1) & X86_MEM_MASK] = (uint8_t)(v >> 8);
 }
 static inline void wr32(X86 *c, int s, uint32_t o, uint32_t v) { wr16(c, s, o, (uint16_t)v); wr16(c, s, o + 2, (uint16_t)(v >> 16)); }
 

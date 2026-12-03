@@ -1,4 +1,4 @@
-# module ordinal name argbytes(-1=not a function) args
+# module ordinal name argbytes(-1 = not a function, -2 = cdecl: caller pops) args
 # Source: Wine project .spec files (ordinals, names, argument types only).
 KERNEL 1 FatalExit -1 stub
 KERNEL 2 ExitKernel 0 -
@@ -252,6 +252,7 @@ KERNEL 324 LogError 6 word ptr
 KERNEL 325 LogParamError 10 word ptr ptr
 KERNEL 326 IsRomFile 2 word
 KERNEL 327 K327 0 -
+KERNEL 328 _DebugOutput -2 word str
 KERNEL 329 K329 6 str word
 KERNEL 332 THHOOK(0 -1 variable
 KERNEL 334 IsBadReadPtr 6 segptr word
@@ -368,6 +369,7 @@ KERNEL 492 WOAAbort -1 stub
 KERNEL 493 UTInit 16 long long long long
 KERNEL 494 KERNEL_494 -1 stub
 KERNEL 495 WaitForMultipleObjectsEx 20 long ptr long long long
+KERNEL 500 WOW16Call -2 word word word
 KERNEL 501 KDDBGOUT -1 stub
 KERNEL 502 WOWGETNEXTVDMCOMMAND -1 stub
 KERNEL 503 WOWREGISTERSHELLWINDOWHANDLE -1 stub
@@ -382,6 +384,8 @@ KERNEL 513 LoadLibraryEx32W 12 ptr long long
 KERNEL 514 FreeLibrary32W 4 long
 KERNEL 515 GetProcAddress32W 8 long str
 KERNEL 516 GetVDMPointer32W 6 segptr word
+KERNEL 517 CallProc32W -2 long long long
+KERNEL 518 _CallProcEx32W -2 long long long
 KERNEL 519 EXITKERNELTHUNK -1 stub
 KERNEL 520 __MOD_KERNEL -1 equate
 KERNEL 521 __MOD_DKERNEL -1 equate
@@ -844,6 +848,7 @@ USER 415 CreatePopupMenu 0 -
 USER 416 TrackPopupMenu 16 word word s_word s_word s_word word ptr
 USER 417 GetMenuCheckMarkDimensions 0 -
 USER 418 SetMenuItemBitmaps 10 word word word word word
+USER 420 wsprintf -2 ptr str
 USER 421 wvsprintf 12 ptr str ptr
 USER 422 DlgDirSelectEx 10 word ptr word word
 USER 423 DlgDirSelectComboBoxEx 10 word ptr word word

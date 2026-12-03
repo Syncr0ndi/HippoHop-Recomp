@@ -80,6 +80,23 @@ void win16_thunk(X86 *c) {
     const ApiName *n = ord <= m->max_ord ? m->api[ord] : NULL;
     ApiFn fn = ord <= m->max_ord ? m->handlers[ord] : NULL;
     if (W.trace_api) trace_call(c, m, ord, n);
+    {   /* HIPPO_BREAK=<api name>: dump registers and the BP call chain when it is called */
+        static const char *brk; static int brk_init;
+        if (!brk_init) { brk = getenv("HIPPO_BREAK"); brk_init = 1; }
+        if (brk && n && !_stricmp(brk, n->name)) {
+            char buf[4096];
+            x86_trace_dump(c, buf, sizeof buf);
+            fprintf(stderr, "\n[break] %s\n%s", n->name, buf);
+            uint16_t bp = BP_;
+            fprintf(stderr, "[break] caller %04X:%04X; BP chain:", rd16(c, X86_SS, (uint16_t)(SP_ + 2)), rd16(c, X86_SS, SP_));
+            for (int k = 0; k < 16 && bp; k++) {
+                uint16_t ip = rd16(c, X86_SS, (uint16_t)((bp & ~1) + 2)), cs = (bp & 1) ? rd16(c, X86_SS, (uint16_t)((bp & ~1) + 4)) : 0;
+                fprintf(stderr, " %04X:%04X", cs, ip);
+                bp = rd16(c, X86_SS, (uint16_t)(bp & ~1));
+            }
+            fputs("\n", stderr);
+        }
+    }
     if (!fn) {
         if (W.trace_api) fputs("\n", stderr);
         uint16_t sp = SP_;
@@ -93,9 +110,14 @@ void win16_thunk(X86 *c) {
     a.argbytes = n && n->argbytes > 0 ? n->argbytes : 0;
     a.pos = (uint16_t)(SP_ + 4 + a.argbytes);
     a.no_ret = 0;
+    a.cdecl_ = n && n->argbytes == -2;
+    if (a.cdecl_) a.pos = (uint16_t)(SP_ + 4);
     a.name = n ? n->name : "?";
     fn(&a);
     if (W.trace_api) fprintf(stderr, " = %04X:%04X\n", DX_, AX_);
+    /* a call may have moved memory (GlobalReAlloc, local heap growth): refresh the cached segment
+     * bases, as returning from KERNEL to the program does on Windows */
+    for (int s = 0; s < 6; s++) if (s != X86_CS) c->sbase[s] = c->ldt[c->sreg[s] >> 3].base;
     if (!a.no_ret) x86_retf(c, (unsigned)a.argbytes);
 }
 

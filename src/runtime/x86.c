@@ -9,6 +9,7 @@ void (*x86_fatal_hook)(const char *report);
 uint16_t x86_return_sel;
 
 /* recent far transfers, for crash reports */
+int x86_no_fast;
 static uint32_t recent[64];
 static unsigned recent_pos;
 static int call_depth;
@@ -67,6 +68,7 @@ uint32_t x86_alu32(X86 *c, int op, uint32_t a, uint32_t b) {
         }                                                                                            \
         if (op == SH_RCL || op == SH_RCR) {                                                          \
             unsigned k = n % (W + 1);                                                                \
+            if (!k) return v;                                                                        \
             for (unsigned i = 0; i < k; i++) {                                                       \
                 unsigned o = c->cf;                                                                  \
                 if (op == SH_RCL) { c->cf = (r >> top) & 1; r = ((r << 1) | o) & mask; }             \
@@ -210,6 +212,7 @@ bool x86_aam(X86 *c, uint8_t base) {
 void x86_aad(X86 *c, uint8_t base) { AL_ = (uint8_t)(AL_ + AH_ * base); AH_ = 0; szp8(c, AL_); }
 
 /* ---------------------------------------------------------------- strings */
+extern int x86_no_fast;
 static inline uint32_t sidx(X86 *c, int reg, int a32) { return a32 ? c->r[reg].e : c->r[reg].w; }
 static inline void sadv(X86 *c, int reg, int a32, int d) {
     if (a32) c->r[reg].e += (uint32_t)d; else c->r[reg].w = (uint16_t)(c->r[reg].w + d);
@@ -233,11 +236,12 @@ void x86_movs(X86 *c, int w, int seg, int rep, int a32) {
     }
     uint32_t n = scount(c, a32);
     /* fast path: byte/word/dword copy forward, no overlap hazard within the flat buffer */
-    if (!c->df && n) {
+    if (!c->df && n && !x86_no_fast) {
         uint32_t s = x86_lin(c, seg, sidx(c, X86_SI, a32)), t = x86_lin(c, X86_ES, sidx(c, X86_DI, a32));
         uint64_t bytes = (uint64_t)n * w;
         if (bytes < X86_MEM_SIZE && s + bytes <= X86_MEM_SIZE && t + bytes <= X86_MEM_SIZE &&
             (t >= s + bytes || s >= t + bytes) && (a32 || (sidx(c, X86_SI, 0) + bytes <= 0x10000 && sidx(c, X86_DI, 0) + bytes <= 0x10000))) {
+            if (x86_watch_len) x86_watch_check(c, t, (uint32_t)bytes);
             memcpy(c->mem + t, c->mem + s, (size_t)bytes);
             sadv(c, X86_SI, a32, (int)bytes); sadv(c, X86_DI, a32, (int)bytes);
             if (a32) c->r[X86_CX].e = 0; else c->r[X86_CX].w = 0;
@@ -255,9 +259,10 @@ void x86_stos(X86 *c, int w, int rep, int a32) {
     uint32_t v = w == 1 ? c->r[X86_AX].b.l : w == 2 ? c->r[X86_AX].w : c->r[X86_AX].e;
     if (!rep) { mwr(c, X86_ES, sidx(c, X86_DI, a32), v, w); sadv(c, X86_DI, a32, d); return; }
     uint32_t n = scount(c, a32);
-    if (!c->df && n && w == 1) {
+    if (!c->df && n && w == 1 && !x86_no_fast) {
         uint32_t t = x86_lin(c, X86_ES, sidx(c, X86_DI, a32));
         if (t + n <= X86_MEM_SIZE && (a32 || sidx(c, X86_DI, 0) + n <= 0x10000)) {
+            if (x86_watch_len) x86_watch_check(c, t, n);
             memset(c->mem + t, (int)v, n);
             sadv(c, X86_DI, a32, (int)n);
             if (a32) c->r[X86_CX].e = 0; else c->r[X86_CX].w = 0;
@@ -380,4 +385,25 @@ void x86_fatal(X86 *c, const char *fmt, ...) {
 
 void x86_seg_fault(X86 *c, int s, uint16_t sel) {
     x86_fatal(c, "invalid selector %04X loaded into segment register %d", sel, s);
+}
+
+/* ---------------------------------------------------------------- write watchpoint (debugging) */
+uint32_t x86_watch_len;
+static uint16_t watch_sel;
+static uint32_t watch_off;
+static unsigned watch_hits;
+
+/* HIPPO_WATCH=SEL:OFF:LEN (hex): log every write into that range of the selector's memory */
+void x86_watch_setup(void) {
+    extern int x86_no_fast; x86_no_fast = getenv("HIPPO_NOFAST") != NULL;
+    const char *w = getenv("HIPPO_WATCH");
+    unsigned s, o, l;
+    if (w && sscanf(w, "%x:%x:%x", &s, &o, &l) == 3) { watch_sel = (uint16_t)s; watch_off = o; x86_watch_len = l; }
+}
+
+void x86_watch_check(X86 *c, uint32_t lin, uint32_t n) {
+    uint32_t base = (c->ldt[watch_sel >> 3].base + watch_off) & X86_MEM_MASK;
+    if (lin + n <= base || lin >= base + x86_watch_len) return;
+    if (watch_hits++ < 400)
+        fprintf(stderr, "[watch] %04X:%04X wrote +%X (insn %llu)\n", c->sreg[X86_CS], c->ip, lin - base, (unsigned long long)c->insns);
 }

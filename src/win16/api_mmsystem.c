@@ -208,6 +208,12 @@ static void MmioOpen(ApiCall *a) {
     const char *name = arg_p(a); uint8_t *info = arg_p(a); uint32_t fl = arg_l(a);
     (void)info;
     if (!name) { ret_w(a, 0); return; }
+    if (fl & 0x100) { ret_w(a, 1); return; }          /* MMIO_PARSE: the name is already a full path */
+    if (fl & 0x4000) {                                 /* MMIO_EXIST */
+        int h = dos_file_open(name, 0, 0);
+        if (h >= 0) dos_file_close(h);
+        ret_w(a, h >= 0); return;
+    }
     int h = dos_file_open(name, (fl & 3) ? 2 : 0, (fl & 0x1000) != 0);
     ret_w(a, h < 0 ? 0 : (uint16_t)(h + 0x100));
 }

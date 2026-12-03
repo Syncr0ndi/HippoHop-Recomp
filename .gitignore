@@ -1,0 +1,29 @@
+# --- Original game data: never commit anything from the disc or derived from it ---
+*.iso
+*.ISO
+*.bin
+*.BIN
+*.cue
+HIPPO_HOP/
+assets/
+build/
+src/recomp/gen/
+disasm/*.rep/
+disasm/*.gpr
+disasm/*.lock*
+screenshots-local/
+*.wav
+*.mid
+*.bmp
+*.png
+!docs/img/*.svg
+
+# --- Build output ---
+out/
+dist/
+__pycache__/
+*.exe
+*.dll
+*.obj
+*.o
+*.log

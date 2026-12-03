@@ -1,0 +1,1656 @@
+# module ordinal name argbytes(-1=not a function) args
+# Source: Wine project .spec files (ordinals, names, argument types only).
+KERNEL 1 FatalExit -1 stub
+KERNEL 2 ExitKernel 0 -
+KERNEL 3 GetVersion 0 -
+KERNEL 4 LocalInit 6 word word word
+KERNEL 5 LocalAlloc 4 word word
+KERNEL 6 LocalReAlloc 6 word word word
+KERNEL 7 LocalFree 2 word
+KERNEL 8 LocalLock 2 word
+KERNEL 9 LocalUnlock 2 word
+KERNEL 10 LocalSize 2 word
+KERNEL 11 LocalHandle 2 word
+KERNEL 12 LocalFlags 2 word
+KERNEL 13 LocalCompact 2 word
+KERNEL 14 LocalNotify 4 long
+KERNEL 15 GlobalAlloc 6 word long
+KERNEL 16 GlobalReAlloc 8 word long word
+KERNEL 17 GlobalFree 2 word
+KERNEL 18 GlobalLock 2 word
+KERNEL 19 GlobalUnlock 2 word
+KERNEL 20 GlobalSize 2 word
+KERNEL 21 GlobalHandle 2 word
+KERNEL 22 GlobalFlags 2 word
+KERNEL 23 LockSegment 2 word
+KERNEL 24 UnlockSegment 2 word
+KERNEL 25 GlobalCompact 4 long
+KERNEL 26 GlobalFreeAll 2 word
+KERNEL 27 GetModuleName 8 word ptr word
+KERNEL 28 GlobalMasterHandle 0 -
+KERNEL 29 Yield 0 -
+KERNEL 30 WaitEvent 2 word
+KERNEL 31 PostEvent 2 word
+KERNEL 32 SetPriority 4 word s_word
+KERNEL 33 LockCurrentTask 2 word
+KERNEL 34 SetTaskQueue 4 word word
+KERNEL 35 GetTaskQueue 2 word
+KERNEL 36 GetCurrentTask 0 -
+KERNEL 37 GetCurrentPDB 0 -
+KERNEL 38 SetTaskSignalProc 6 word segptr
+KERNEL 39 SetTaskSwitchProc -1 stub
+KERNEL 40 SetTaskInterchange -1 stub
+KERNEL 41 EnableDos 0 -
+KERNEL 42 DisableDos 0 -
+KERNEL 43 IsScreenGrab -1 stub
+KERNEL 44 BuildPDB -1 stub
+KERNEL 45 LoadModule 8 str ptr
+KERNEL 46 FreeModule 2 word
+KERNEL 47 GetModuleHandle 4 segstr
+KERNEL 48 GetModuleUsage 2 word
+KERNEL 49 GetModuleFileName 8 word ptr s_word
+KERNEL 50 GetProcAddress 6 word str
+KERNEL 51 MakeProcInstance 6 segptr word
+KERNEL 52 FreeProcInstance 4 segptr
+KERNEL 53 CallProcInstance -1 stub
+KERNEL 54 GetInstanceData 6 word word word
+KERNEL 55 Catch 4 ptr
+KERNEL 56 Throw 6 ptr word
+KERNEL 57 GetProfileInt 10 str str s_word
+KERNEL 58 GetProfileString 18 str str str ptr word
+KERNEL 59 WriteProfileString 12 str str str
+KERNEL 60 FindResource 10 word str str
+KERNEL 61 LoadResource 4 word word
+KERNEL 62 LockResource 2 word
+KERNEL 63 FreeResource 2 word
+KERNEL 64 AccessResource 4 word word
+KERNEL 65 SizeofResource 4 word word
+KERNEL 66 AllocResource 8 word word long
+KERNEL 67 SetResourceHandler 10 word str segptr
+KERNEL 68 InitAtomTable 2 word
+KERNEL 69 FindAtom 4 str
+KERNEL 70 AddAtom 4 str
+KERNEL 71 DeleteAtom 2 word
+KERNEL 72 GetAtomName 8 word ptr word
+KERNEL 73 GetAtomHandle 2 word
+KERNEL 74 OpenFile 10 str ptr word
+KERNEL 75 OpenPathName -1 stub
+KERNEL 76 DeletePathName -1 stub
+KERNEL 77 Reserved1 4 segptr
+KERNEL 78 Reserved2 8 segptr segptr
+KERNEL 79 Reserved3 4 segstr
+KERNEL 80 Reserved4 4 segstr
+KERNEL 81 _lclose 2 word
+KERNEL 82 _lread 8 word segptr word
+KERNEL 83 _lcreat 6 str word
+KERNEL 84 _llseek 8 word long word
+KERNEL 85 _lopen 6 str word
+KERNEL 86 _lwrite 8 word ptr word
+KERNEL 87 Reserved5 8 str str
+KERNEL 88 lstrcpy 8 segptr str
+KERNEL 89 lstrcat 8 segstr str
+KERNEL 90 lstrlen 4 str
+KERNEL 91 InitTask 0 -
+KERNEL 92 GetTempDrive 2 word
+KERNEL 93 GetCodeHandle 4 segptr
+KERNEL 94 DefineHandleTable 2 word
+KERNEL 95 LoadLibrary 4 str
+KERNEL 96 FreeLibrary 2 word
+KERNEL 97 GetTempFileName 12 word str word ptr
+KERNEL 98 GetLastDiskChange 0 -
+KERNEL 99 GetLPErrMode 0 -
+KERNEL 100 ValidateCodeSegments 0 -
+KERNEL 101 NoHookDosCall -1 stub
+KERNEL 102 DOS3Call 0 -
+KERNEL 103 NetBIOSCall 0 -
+KERNEL 104 GetCodeInfo 8 segptr ptr
+KERNEL 105 GetExeVersion 0 -
+KERNEL 106 SetSwapAreaSize 2 word
+KERNEL 107 SetErrorMode 2 word
+KERNEL 108 SwitchStackTo 6 word word word
+KERNEL 109 SwitchStackBack 0 -
+KERNEL 110 PatchCodeHandle 2 word
+KERNEL 111 GlobalWire 2 word
+KERNEL 112 GlobalUnWire 2 word
+KERNEL 113 __AHSHIFT -1 equate
+KERNEL 114 __AHINCR -1 equate
+KERNEL 115 OutputDebugString 4 str
+KERNEL 116 InitLib -1 stub
+KERNEL 117 OldYield 0 -
+KERNEL 118 GetTaskQueueDS 0 -
+KERNEL 119 GetTaskQueueES 0 -
+KERNEL 120 UndefDynLink -1 stub
+KERNEL 121 LocalShrink 4 word word
+KERNEL 122 IsTaskLocked 0 -
+KERNEL 123 KbdRst 0 -
+KERNEL 124 EnableKernel 0 -
+KERNEL 125 DisableKernel 0 -
+KERNEL 126 MemoryFreed -1 stub
+KERNEL 127 GetPrivateProfileInt 14 str str s_word str
+KERNEL 128 GetPrivateProfileString 22 str str str ptr word str
+KERNEL 129 WritePrivateProfileString 16 str str str str
+KERNEL 130 FileCDR 4 ptr
+KERNEL 131 GetDOSEnvironment 0 -
+KERNEL 132 GetWinFlags 0 -
+KERNEL 133 GetExePtr 2 word
+KERNEL 134 GetWindowsDirectory 6 ptr word
+KERNEL 135 GetSystemDirectory 6 ptr word
+KERNEL 136 GetDriveType 2 word
+KERNEL 137 FatalAppExit 6 word str
+KERNEL 138 GetHeapSpaces 2 word
+KERNEL 139 DoSignal -1 stub
+KERNEL 140 SetSigHandler 16 segptr ptr ptr word word
+KERNEL 141 InitTask1 -1 stub
+KERNEL 142 GetProfileSectionNames 6 ptr word
+KERNEL 143 GetPrivateProfileSectionNames 10 ptr word str
+KERNEL 144 CreateDirectory 8 ptr ptr
+KERNEL 145 RemoveDirectory 4 ptr
+KERNEL 146 DeleteFile 4 ptr
+KERNEL 147 SetLastError 4 long
+KERNEL 148 GetLastError 0 -
+KERNEL 149 GetVersionEx 4 ptr
+KERNEL 150 DirectedYield 2 word
+KERNEL 151 WinOldApCall -1 stub
+KERNEL 152 GetNumTasks 0 -
+KERNEL 154 GlobalNotify 4 segptr
+KERNEL 155 GetTaskDS 0 -
+KERNEL 156 LimitEMSPages 4 long
+KERNEL 157 GetCurPID 4 long
+KERNEL 158 IsWinOldApTask 2 word
+KERNEL 159 GlobalHandleNoRIP 2 word
+KERNEL 160 EMSCopy -1 stub
+KERNEL 161 LocalCountFree 0 -
+KERNEL 162 LocalHeapSize 0 -
+KERNEL 163 GlobalLRUOldest 2 word
+KERNEL 164 GlobalLRUNewest 2 word
+KERNEL 165 A20Proc 2 word
+KERNEL 166 WinExec 6 str word
+KERNEL 167 GetExpWinVer 2 word
+KERNEL 168 DirectResAlloc 6 word word word
+KERNEL 169 GetFreeSpace 2 word
+KERNEL 170 AllocCStoDSAlias 2 word
+KERNEL 171 AllocDStoCSAlias 2 word
+KERNEL 172 AllocAlias 2 word
+KERNEL 173 __ROMBIOS -1 equate
+KERNEL 174 __A000H -1 equate
+KERNEL 175 AllocSelector 2 word
+KERNEL 176 FreeSelector 2 word
+KERNEL 177 PrestoChangoSelector 4 word word
+KERNEL 178 __WINFLAGS -1 equate
+KERNEL 179 __D000H -1 equate
+KERNEL 180 LongPtrAdd 8 long long
+KERNEL 181 __B000H -1 equate
+KERNEL 182 __B800H -1 equate
+KERNEL 183 __0000H -1 equate
+KERNEL 184 GlobalDOSAlloc 4 long
+KERNEL 185 GlobalDOSFree 2 word
+KERNEL 186 GetSelectorBase 2 word
+KERNEL 187 SetSelectorBase 6 word long
+KERNEL 188 GetSelectorLimit 2 word
+KERNEL 189 SetSelectorLimit 6 word long
+KERNEL 190 __E000H -1 equate
+KERNEL 191 GlobalPageLock 2 word
+KERNEL 192 GlobalPageUnlock 2 word
+KERNEL 193 __0040H -1 equate
+KERNEL 194 __F000H -1 equate
+KERNEL 195 __C000H -1 equate
+KERNEL 196 SelectorAccessRights 6 word word word
+KERNEL 197 GlobalFix 2 word
+KERNEL 198 GlobalUnfix 2 word
+KERNEL 199 SetHandleCount 2 word
+KERNEL 200 ValidateFreeSpaces 0 -
+KERNEL 201 ReplaceInst -1 stub
+KERNEL 202 RegisterPtrace -1 stub
+KERNEL 203 DebugBreak 0 -
+KERNEL 204 SwapRecording -1 stub
+KERNEL 205 CVWBreak -1 stub
+KERNEL 206 AllocSelectorArray 2 word
+KERNEL 207 IsDBCSLeadByte 2 word
+KERNEL 208 K208 14 word long long long
+KERNEL 209 K209 14 long long word long
+KERNEL 210 K210 18 long long word long long
+KERNEL 211 K211 10 long long word
+KERNEL 213 K213 12 long long word word
+KERNEL 214 K214 10 long long word
+KERNEL 215 K215 6 long word
+KERNEL 216 RegEnumKey 16 long long ptr long
+KERNEL 217 RegOpenKey 12 long str ptr
+KERNEL 218 RegCreateKey 12 long str ptr
+KERNEL 219 RegDeleteKey 8 long str
+KERNEL 220 RegCloseKey 4 long
+KERNEL 221 RegSetValue 20 long str long ptr long
+KERNEL 222 RegDeleteValue 8 long str
+KERNEL 223 RegEnumValue 32 long long ptr ptr ptr ptr ptr ptr
+KERNEL 224 RegQueryValue 16 long str ptr ptr
+KERNEL 225 RegQueryValueEx 24 long str ptr ptr ptr ptr
+KERNEL 226 RegSetValueEx 24 long str long long ptr long
+KERNEL 227 RegFlushKey 4 long
+KERNEL 228 K228 2 word
+KERNEL 229 K229 4 long
+KERNEL 230 GlobalSmartPageLock 2 word
+KERNEL 231 GlobalSmartPageUnlock 2 word
+KERNEL 232 RegLoadKey -1 stub
+KERNEL 233 RegUnloadKey -1 stub
+KERNEL 234 RegSaveKey -1 stub
+KERNEL 235 InvalidateNlsCache -1 stub
+KERNEL 236 GetProductName -1 stub
+KERNEL 237 K237 0 -
+KERNEL 262 WOWWaitForMsgAndEvent -1 stub
+KERNEL 263 WOWMsgBox -1 stub
+KERNEL 273 K273 -1 stub
+KERNEL 274 GetShortPathName 10 str ptr word
+KERNEL 310 LocalHandleDelta 2 word
+KERNEL 311 GetSetKernelDOSProc 4 ptr
+KERNEL 314 DebugDefineSegment -1 stub
+KERNEL 315 WriteOutProfiles 0 -
+KERNEL 316 GetFreeMemInfo 0 -
+KERNEL 318 FatalExitHook -1 stub
+KERNEL 319 FlushCachedFileHandle -1 stub
+KERNEL 320 IsTask 2 word
+KERNEL 323 IsRomModule 2 word
+KERNEL 324 LogError 6 word ptr
+KERNEL 325 LogParamError 10 word ptr ptr
+KERNEL 326 IsRomFile 2 word
+KERNEL 327 K327 0 -
+KERNEL 329 K329 6 str word
+KERNEL 332 THHOOK(0 -1 variable
+KERNEL 334 IsBadReadPtr 6 segptr word
+KERNEL 335 IsBadWritePtr 6 segptr word
+KERNEL 336 IsBadCodePtr 4 segptr
+KERNEL 337 IsBadStringPtr 6 segptr word
+KERNEL 338 HasGPHandler 4 segptr
+KERNEL 339 DiagQuery 0 -
+KERNEL 340 DiagOutput 4 str
+KERNEL 341 ToolHelpHook 4 ptr
+KERNEL 342 __GP(0 -1 variable
+KERNEL 343 RegisterWinOldApHook -1 stub
+KERNEL 344 GetWinOldApHooks -1 stub
+KERNEL 345 IsSharedSelector 2 word
+KERNEL 346 IsBadHugeReadPtr 8 segptr long
+KERNEL 347 IsBadHugeWritePtr 8 segptr long
+KERNEL 348 hmemcpy 12 ptr ptr long
+KERNEL 349 _hread 10 word segptr long
+KERNEL 350 _hwrite 10 word ptr long
+KERNEL 351 BUNNY_351 0 -
+KERNEL 352 lstrcatn 10 segstr str word
+KERNEL 353 lstrcpyn 10 segptr str word
+KERNEL 354 GetAppCompatFlags 2 word
+KERNEL 355 GetWinDebugInfo 6 ptr word
+KERNEL 356 SetWinDebugInfo 4 ptr
+KERNEL 357 MapSL 4 segptr
+KERNEL 358 MapLS 4 long
+KERNEL 359 UnMapLS 4 segptr
+KERNEL 360 OpenFileEx 10 str ptr word
+KERNEL 361 PIGLET_361 0 -
+KERNEL 362 ThunkTerminateProcess -1 stub
+KERNEL 365 GlobalChangeLockCount 4 word word
+KERNEL 403 FarSetOwner 4 word word
+KERNEL 404 FarGetOwner 2 word
+KERNEL 406 WritePrivateProfileStruct 18 str str ptr word str
+KERNEL 407 GetPrivateProfileStruct 18 str str ptr word str
+KERNEL 408 KERNEL_408 -1 stub
+KERNEL 409 KERNEL_409 -1 stub
+KERNEL 410 CreateProcessFromWinExec -1 stub
+KERNEL 411 GetCurrentDirectory 8 long ptr
+KERNEL 412 SetCurrentDirectory 4 ptr
+KERNEL 413 FindFirstFile 8 ptr ptr
+KERNEL 414 FindNextFile 6 word ptr
+KERNEL 415 FindClose 2 word
+KERNEL 416 WritePrivateProfileSection 12 str str str
+KERNEL 417 WriteProfileSection 8 str str
+KERNEL 418 GetPrivateProfileSection 14 str ptr word str
+KERNEL 419 GetProfileSection 10 str ptr word
+KERNEL 420 GetFileAttributes 4 ptr
+KERNEL 421 SetFileAttributes 8 ptr long
+KERNEL 422 GetDiskFreeSpace 20 ptr ptr ptr ptr ptr
+KERNEL 423 LogApiThk 4 str
+KERNEL 431 IsPeFormat 6 str word
+KERNEL 432 FileTimeToLocalFileTime -1 stub
+KERNEL 434 UnicodeToAnsi 10 ptr ptr word
+KERNEL 435 GetTaskFlags -1 stub
+KERNEL 436 _ConfirmSysLevel 4 ptr
+KERNEL 437 _CheckNotSysLevel 4 ptr
+KERNEL 438 _CreateSysLevel 8 ptr long
+KERNEL 439 _EnterSysLevel 4 ptr
+KERNEL 440 _LeaveSysLevel 4 ptr
+KERNEL 441 CreateThread16 24 ptr long segptr segptr long ptr
+KERNEL 442 VWin32_EventCreate 0 -
+KERNEL 443 VWin32_EventDestroy 4 long
+KERNEL 444 Local32Info 6 ptr word
+KERNEL 445 Local32First 6 ptr word
+KERNEL 446 Local32Next 4 ptr
+KERNEL 447 WIN32_OldYield 0 -
+KERNEL 448 KERNEL_448 -1 stub
+KERNEL 449 GetpWin16Lock 0 -
+KERNEL 450 VWin32_EventWait 4 long
+KERNEL 451 VWin32_EventSet 4 long
+KERNEL 452 LoadLibrary32 4 str
+KERNEL 453 GetProcAddress32 8 long str
+KERNEL 454 __FLATCS -1 equate
+KERNEL 455 __FLATDS -1 equate
+KERNEL 456 DefResourceHandler 6 word word word
+KERNEL 457 CreateW32Event 8 long long
+KERNEL 458 SetW32Event 4 long
+KERNEL 459 ResetW32Event 4 long
+KERNEL 460 WaitForSingleObject 8 long long
+KERNEL 461 WaitForMultipleObjects 16 long ptr long long
+KERNEL 462 GetCurrentThreadId 0 -
+KERNEL 463 SetThreadQueue 6 long word
+KERNEL 464 GetThreadQueue 4 long
+KERNEL 465 NukeProcess -1 stub
+KERNEL 466 ExitProcess 2 word
+KERNEL 467 WOACreateConsole -1 stub
+KERNEL 468 WOASpawnConApp -1 stub
+KERNEL 469 WOAGimmeTitle -1 stub
+KERNEL 470 WOADestroyConsole -1 stub
+KERNEL 471 GetCurrentProcessId 0 -
+KERNEL 472 MapHInstLS 0 -
+KERNEL 473 MapHInstSL 0 -
+KERNEL 474 CloseW32Handle 4 long
+KERNEL 475 GetTEBSelectorFS 0 -
+KERNEL 476 ConvertToGlobalHandle 4 long
+KERNEL 477 WOAFullScreen -1 stub
+KERNEL 478 WOATerminateProcess -1 stub
+KERNEL 479 KERNEL_479 4 long
+KERNEL 480 _EnterWin16Lock 0 -
+KERNEL 481 _LeaveWin16Lock 0 -
+KERNEL 482 LoadSystemLibrary32 4 str
+KERNEL 483 MapProcessHandle 4 long
+KERNEL 484 SetProcessDword 10 long s_word long
+KERNEL 485 GetProcessDword 6 long s_word
+KERNEL 486 FreeLibrary32 4 long
+KERNEL 487 GetModuleFileName32 10 long str word
+KERNEL 488 GetModuleHandle32 4 str
+KERNEL 489 KERNEL_489 -1 stub
+KERNEL 490 KERNEL_490 2 word
+KERNEL 491 RegisterServiceProcess 8 long long
+KERNEL 492 WOAAbort -1 stub
+KERNEL 493 UTInit 16 long long long long
+KERNEL 494 KERNEL_494 -1 stub
+KERNEL 495 WaitForMultipleObjectsEx 20 long ptr long long long
+KERNEL 501 KDDBGOUT -1 stub
+KERNEL 502 WOWGETNEXTVDMCOMMAND -1 stub
+KERNEL 503 WOWREGISTERSHELLWINDOWHANDLE -1 stub
+KERNEL 504 WOWLOADMODULE -1 stub
+KERNEL 505 WOWQUERYPERFORMANCECOUNTER -1 stub
+KERNEL 506 WOWCURSORICONOP -1 stub
+KERNEL 507 WOWFAILEDEXEC -1 stub
+KERNEL 508 WOWCLOSECOMPORT -1 stub
+KERNEL 511 WOWKILLREMOTETASK -1 stub
+KERNEL 512 WOWQUERYDEBUG -1 stub
+KERNEL 513 LoadLibraryEx32W 12 ptr long long
+KERNEL 514 FreeLibrary32W 4 long
+KERNEL 515 GetProcAddress32W 8 long str
+KERNEL 516 GetVDMPointer32W 6 segptr word
+KERNEL 519 EXITKERNELTHUNK -1 stub
+KERNEL 520 __MOD_KERNEL -1 equate
+KERNEL 521 __MOD_DKERNEL -1 equate
+KERNEL 522 __MOD_USER -1 equate
+KERNEL 523 __MOD_DUSER -1 equate
+KERNEL 524 __MOD_GDI -1 equate
+KERNEL 525 __MOD_DGDI -1 equate
+KERNEL 526 __MOD_KEYBOARD -1 equate
+KERNEL 527 __MOD_SOUND -1 equate
+KERNEL 528 __MOD_SHELL -1 equate
+KERNEL 529 __MOD_WINSOCK -1 equate
+KERNEL 530 __MOD_TOOLHELP -1 equate
+KERNEL 531 __MOD_MMEDIA -1 equate
+KERNEL 532 __MOD_COMMDLG -1 equate
+KERNEL 541 WOWSETEXITONLASTAPP -1 stub
+KERNEL 544 WOWSETCOMPATHANDLE -1 stub
+KERNEL 533 ConvertDDEHandleLS -1 stub
+KERNEL 534 ConvertDDEHandleSL -1 stub
+KERNEL 535 VWin32_BoostThreadGroup 8 long long
+KERNEL 536 VWin32_BoostThreadStatic 8 long long
+KERNEL 537 KERNEL_537 -1 stub
+KERNEL 538 ThunkTheTemplateHandle -1 stub
+KERNEL 540 KERNEL_540 -1 stub
+KERNEL 542 KERNEL_542 -1 stub
+KERNEL 543 KERNEL_543 -1 stub
+KERNEL 560 SetThunkletCallbackGlue 8 long segptr
+KERNEL 561 AllocLSThunkletCallback 8 segptr long
+KERNEL 562 AllocSLThunkletCallback 8 long long
+KERNEL 563 FindLSThunkletCallback 8 segptr long
+KERNEL 564 FindSLThunkletCallback 8 long long
+KERNEL 566 KERNEL_566 -1 stub
+KERNEL 567 AllocLSThunkletCallbackEx 10 segptr long word
+KERNEL 568 AllocSLThunkletCallbackEx 10 long long word
+KERNEL 600 AllocCodeAlias -1 stub
+KERNEL 601 FreeCodeAlias -1 stub
+KERNEL 602 GetDummyModuleHandleDS 0 -
+KERNEL 603 KERNEL_603 -1 stub
+KERNEL 604 CBClientGlueSL 0 -
+KERNEL 605 AllocSLThunkletCallback_dup 8 long long
+KERNEL 606 AllocLSThunkletCallback_dup 8 segptr long
+KERNEL 607 AllocLSThunkletSysthunk 12 segptr long long
+KERNEL 608 AllocSLThunkletSysthunk 12 long segptr long
+KERNEL 609 FindLSThunkletCallback_dup 8 segptr long
+KERNEL 610 FindSLThunkletCallback_dup 8 long long
+KERNEL 611 FreeThunklet 8 long long
+KERNEL 612 IsSLThunklet 4 ptr
+KERNEL 613 HugeMapLS -1 stub
+KERNEL 614 HugeUnMapLS -1 stub
+KERNEL 615 ConvertDialog32To16 12 long long long
+KERNEL 616 ConvertMenu32To16 12 long long long
+KERNEL 617 GetMenu32Size 4 ptr
+KERNEL 618 GetDialog32Size 4 ptr
+KERNEL 619 RegisterCBClient 10 word segptr long
+KERNEL 620 CBClientThunkSL 0 -
+KERNEL 621 CBClientThunkSLEx 0 -
+KERNEL 622 UnRegisterCBClient 10 word segptr long
+KERNEL 623 InitCBClient 4 long
+KERNEL 624 SetFastQueue 8 long long
+KERNEL 625 GetFastQueue 0 -
+KERNEL 626 SmashEnvironment -1 stub
+KERNEL 627 IsBadFlatReadWritePtr 10 segptr long word
+KERNEL 630 C16ThkSL 0 -
+KERNEL 631 C16ThkSL01 0 -
+KERNEL 651 ThunkConnect16 24 str str word long ptr str word
+KERNEL 652 IsThreadId -1 stub
+KERNEL 653 OkWithKernelToChangeUsers -1 stub
+KERNEL 666 UTGlue16 16 ptr long ptr long
+KERNEL 667 EntryAddrProc 4 word word
+KERNEL 668 MyAlloc 6 word word word
+KERNEL 669 DllEntryPoint 16 long word word word long word
+KERNEL 700 SSInit 0 -
+KERNEL 701 SSOnBigStack -1 stub
+KERNEL 702 SSCall -1 stub
+KERNEL 703 CallProc32WFix -1 stub
+KERNEL 704 SSConfirmSmallStack 0 -
+KERNEL 901 __wine_vxd_vmm 0 -
+KERNEL 905 __wine_vxd_timer 0 -
+KERNEL 909 __wine_vxd_reboot 0 -
+KERNEL 910 __wine_vxd_vdd 0 -
+KERNEL 912 __wine_vxd_vmd 0 -
+KERNEL 914 __wine_vxd_comm 0 -
+KERNEL 923 __wine_vxd_shell 0 -
+KERNEL 933 __wine_vxd_pagefile 0 -
+KERNEL 938 __wine_vxd_apm 0 -
+KERNEL 939 __wine_vxd_vxdloader 0 -
+KERNEL 945 __wine_vxd_win32s 0 -
+KERNEL 951 __wine_vxd_configmg 0 -
+KERNEL 955 __wine_vxd_enable 0 -
+KERNEL 1990 __wine_vxd_timerapi 0 -
+KERNEL 2000 __wine_call_int_handler 2 word
+KERNEL 2001 __wine_snoop_entry 0 -
+KERNEL 2002 __wine_snoop_return 0 -
+USER 1 MessageBox 12 word str str word
+USER 2 OldExitWindows 0 -
+USER 3 EnableOEMLayer -1 stub
+USER 4 DisableOEMLayer -1 stub
+USER 5 InitApp 2 word
+USER 6 PostQuitMessage 2 word
+USER 7 ExitWindows 6 long word
+USER 10 SetTimer 10 word word word segptr
+USER 11 SetSystemTimer 10 word word word segptr
+USER 12 KillTimer 4 word word
+USER 13 GetTickCount 0 -
+USER 14 GetTimerResolution 0 -
+USER 15 GetCurrentTime 0 -
+USER 16 ClipCursor 4 ptr
+USER 17 GetCursorPos 4 ptr
+USER 18 SetCapture 2 word
+USER 19 ReleaseCapture 0 -
+USER 20 SetDoubleClickTime 2 word
+USER 21 GetDoubleClickTime 0 -
+USER 22 SetFocus 2 word
+USER 23 GetFocus 0 -
+USER 24 RemoveProp 6 word ptr
+USER 25 GetProp 6 word str
+USER 26 SetProp 8 word str word
+USER 27 EnumProps 6 word segptr
+USER 28 ClientToScreen 6 word ptr
+USER 29 ScreenToClient 6 word ptr
+USER 30 WindowFromPoint 4 long
+USER 31 IsIconic 2 word
+USER 32 GetWindowRect 6 word ptr
+USER 33 GetClientRect 6 word ptr
+USER 34 EnableWindow 4 word word
+USER 35 IsWindowEnabled 2 word
+USER 36 GetWindowText 8 word segptr word
+USER 37 SetWindowText 6 word segstr
+USER 38 GetWindowTextLength 2 word
+USER 39 BeginPaint 6 word ptr
+USER 40 EndPaint 6 word ptr
+USER 41 CreateWindow 30 str str long s_word s_word s_word s_word word word word segptr
+USER 42 ShowWindow 4 word word
+USER 43 CloseWindow 2 word
+USER 44 OpenIcon 2 word
+USER 45 BringWindowToTop 2 word
+USER 46 GetParent 2 word
+USER 47 IsWindow 2 word
+USER 48 IsChild 4 word word
+USER 49 IsWindowVisible 2 word
+USER 50 FindWindow 8 str str
+USER 51 BEAR51 -1 stub
+USER 52 AnyPopup 0 -
+USER 53 DestroyWindow 2 word
+USER 54 EnumWindows 8 segptr long
+USER 55 EnumChildWindows 10 word segptr long
+USER 56 MoveWindow 12 word word word word word word
+USER 57 RegisterClass 4 ptr
+USER 58 GetClassName 8 word ptr word
+USER 59 SetActiveWindow 2 word
+USER 60 GetActiveWindow 0 -
+USER 61 ScrollWindow 14 word s_word s_word ptr ptr
+USER 62 SetScrollPos 8 word word s_word word
+USER 63 GetScrollPos 4 word word
+USER 64 SetScrollRange 10 word word s_word s_word word
+USER 65 GetScrollRange 12 word word ptr ptr
+USER 66 GetDC 2 word
+USER 67 GetWindowDC 2 word
+USER 68 ReleaseDC 4 word word
+USER 69 SetCursor 2 word
+USER 70 SetCursorPos 4 word word
+USER 71 ShowCursor 2 word
+USER 72 SetRect 12 ptr s_word s_word s_word s_word
+USER 73 SetRectEmpty 4 ptr
+USER 74 CopyRect 8 ptr ptr
+USER 75 IsRectEmpty 4 ptr
+USER 76 PtInRect 8 ptr long
+USER 77 OffsetRect 8 ptr s_word s_word
+USER 78 InflateRect 8 ptr s_word s_word
+USER 79 IntersectRect 12 ptr ptr ptr
+USER 80 UnionRect 12 ptr ptr ptr
+USER 81 FillRect 8 word ptr word
+USER 82 InvertRect 6 word ptr
+USER 83 FrameRect 8 word ptr word
+USER 84 DrawIcon 8 word s_word s_word word
+USER 85 DrawText 14 word str s_word ptr word
+USER 86 IconSize 0 -
+USER 87 DialogBox 12 word str word segptr
+USER 88 EndDialog 4 word s_word
+USER 89 CreateDialog 12 word str word segptr
+USER 90 IsDialogMessage 6 word ptr
+USER 91 GetDlgItem 4 word word
+USER 92 SetDlgItemText 8 word word segstr
+USER 93 GetDlgItemText 10 word word segptr word
+USER 94 SetDlgItemInt 8 word word word word
+USER 95 GetDlgItemInt 10 word s_word ptr word
+USER 96 CheckRadioButton 8 word word word word
+USER 97 CheckDlgButton 6 word word word
+USER 98 IsDlgButtonChecked 4 word word
+USER 99 DlgDirSelect 8 word ptr word
+USER 100 DlgDirList 12 word str word word word
+USER 101 SendDlgItemMessage 12 word word word word long
+USER 102 AdjustWindowRect 10 ptr long word
+USER 103 MapDialogRect 6 word ptr
+USER 104 MessageBeep 2 word
+USER 105 FlashWindow 4 word word
+USER 106 GetKeyState 2 word
+USER 107 DefWindowProc 10 word word word long
+USER 108 GetMessage 10 ptr word word word
+USER 109 PeekMessage 12 ptr word word word word
+USER 110 PostMessage 10 word word word long
+USER 111 SendMessage 10 word word word long
+USER 112 WaitMessage 0 -
+USER 113 TranslateMessage 4 ptr
+USER 114 DispatchMessage 4 ptr
+USER 115 ReplyMessage 4 long
+USER 116 PostAppMessage 10 word word word long
+USER 117 WindowFromDC 2 word
+USER 118 RegisterWindowMessage 4 str
+USER 119 GetMessagePos 0 -
+USER 120 GetMessageTime 0 -
+USER 121 SetWindowsHook 6 s_word segptr
+USER 122 CallWindowProc 14 segptr word word word long
+USER 123 CallMsgFilter 6 ptr s_word
+USER 124 UpdateWindow 2 word
+USER 125 InvalidateRect 8 word ptr word
+USER 126 InvalidateRgn 6 word word word
+USER 127 ValidateRect 6 word ptr
+USER 128 ValidateRgn 4 word word
+USER 129 GetClassWord 4 word s_word
+USER 130 SetClassWord 6 word s_word word
+USER 131 GetClassLong 4 word s_word
+USER 132 SetClassLong 8 word s_word long
+USER 133 GetWindowWord 4 word s_word
+USER 134 SetWindowWord 6 word s_word word
+USER 135 GetWindowLong 4 word s_word
+USER 136 SetWindowLong 8 word s_word long
+USER 137 OpenClipboard 2 word
+USER 138 CloseClipboard 0 -
+USER 139 EmptyClipboard 0 -
+USER 140 GetClipboardOwner 0 -
+USER 141 SetClipboardData 4 word word
+USER 142 GetClipboardData 2 word
+USER 143 CountClipboardFormats 0 -
+USER 144 EnumClipboardFormats 2 word
+USER 145 RegisterClipboardFormat 4 ptr
+USER 146 GetClipboardFormatName 8 word ptr s_word
+USER 147 SetClipboardViewer 2 word
+USER 148 GetClipboardViewer 0 -
+USER 149 ChangeClipboardChain 4 word word
+USER 150 LoadMenu 6 word str
+USER 151 CreateMenu 0 -
+USER 152 DestroyMenu 2 word
+USER 153 ChangeMenu 12 word word segstr word word
+USER 154 CheckMenuItem 6 word word word
+USER 155 EnableMenuItem 6 word word word
+USER 156 GetSystemMenu 4 word word
+USER 157 GetMenu 2 word
+USER 158 SetMenu 4 word word
+USER 159 GetSubMenu 4 word word
+USER 160 DrawMenuBar 2 word
+USER 161 GetMenuString 12 word word ptr s_word word
+USER 162 HiliteMenuItem 8 word word word word
+USER 163 CreateCaret 8 word word word word
+USER 164 DestroyCaret 0 -
+USER 165 SetCaretPos 4 word word
+USER 166 HideCaret 2 word
+USER 167 ShowCaret 2 word
+USER 168 SetCaretBlinkTime 2 word
+USER 169 GetCaretBlinkTime 0 -
+USER 170 ArrangeIconicWindows 2 word
+USER 171 WinHelp 12 word str word long
+USER 172 SwitchToThisWindow 4 word word
+USER 173 LoadCursor 6 word str
+USER 174 LoadIcon 6 word str
+USER 175 LoadBitmap 6 word str
+USER 176 LoadString 10 word word ptr s_word
+USER 177 LoadAccelerators 6 word str
+USER 178 TranslateAccelerator 8 word word ptr
+USER 179 GetSystemMetrics 2 s_word
+USER 180 GetSysColor 2 word
+USER 181 SetSysColors 10 word ptr ptr
+USER 182 KillSystemTimer 4 word word
+USER 183 GetCaretPos 4 ptr
+USER 184 QuerySendMessage -1 stub
+USER 185 GrayString 22 word word segptr segptr s_word s_word s_word s_word s_word
+USER 186 SwapMouseButton 2 word
+USER 187 EndMenu 0 -
+USER 188 SetSysModalWindow 2 word
+USER 189 GetSysModalWindow 0 -
+USER 190 GetUpdateRect 8 word ptr word
+USER 191 ChildWindowFromPoint 6 word long
+USER 192 InSendMessage 0 -
+USER 193 IsClipboardFormatAvailable 2 word
+USER 194 DlgDirSelectComboBox 8 word ptr word
+USER 195 DlgDirListComboBox 12 word ptr word word word
+USER 196 TabbedTextOut 20 word s_word s_word ptr s_word s_word ptr s_word
+USER 197 GetTabbedTextExtent 14 word ptr word word ptr
+USER 198 CascadeChildWindows 4 word word
+USER 199 TileChildWindows 4 word word
+USER 200 OpenComm 8 str word word
+USER 201 SetCommState 4 ptr
+USER 202 GetCommState 6 word ptr
+USER 203 GetCommError 6 word ptr
+USER 204 ReadComm 8 word ptr word
+USER 205 WriteComm 8 word ptr word
+USER 206 TransmitCommChar 4 word word
+USER 207 CloseComm 2 word
+USER 208 SetCommEventMask 4 word word
+USER 209 GetCommEventMask 4 word word
+USER 210 SetCommBreak 2 word
+USER 211 ClearCommBreak 2 word
+USER 212 UngetCommChar 4 word word
+USER 213 BuildCommDCB 8 ptr ptr
+USER 214 EscapeCommFunction 4 word word
+USER 215 FlushComm 4 word word
+USER 216 UserSeeUserDo 8 word word word word
+USER 217 LookupMenuHandle 4 word s_word
+USER 218 DialogBoxIndirect 10 word word word segptr
+USER 219 CreateDialogIndirect 12 word ptr word segptr
+USER 220 LoadMenuIndirect 4 ptr
+USER 221 ScrollDC 20 word s_word s_word ptr ptr word ptr
+USER 222 GetKeyboardState 4 ptr
+USER 223 SetKeyboardState 4 ptr
+USER 224 GetWindowTask 2 word
+USER 225 EnumTaskWindows 10 word segptr long
+USER 226 LockInput -1 stub
+USER 227 GetNextDlgGroupItem 6 word word word
+USER 228 GetNextDlgTabItem 6 word word word
+USER 229 GetTopWindow 2 word
+USER 230 GetNextWindow 4 word word
+USER 231 GetSystemDebugState 0 -
+USER 232 SetWindowPos 14 word word word word word word word
+USER 233 SetParent 4 word word
+USER 234 UnhookWindowsHook 6 s_word segptr
+USER 235 DefHookProc 12 s_word word long ptr
+USER 236 GetCapture 0 -
+USER 237 GetUpdateRgn 6 word word word
+USER 238 ExcludeUpdateRgn 4 word word
+USER 239 DialogBoxParam 16 word str word segptr long
+USER 240 DialogBoxIndirectParam 14 word word word segptr long
+USER 241 CreateDialogParam 16 word str word segptr long
+USER 242 CreateDialogIndirectParam 16 word ptr word segptr long
+USER 243 GetDialogBaseUnits 0 -
+USER 244 EqualRect 8 ptr ptr
+USER 245 EnableCommNotification 8 s_word word s_word s_word
+USER 246 ExitWindowsExec 8 str str
+USER 247 GetCursor 0 -
+USER 248 GetOpenClipboardWindow 0 -
+USER 249 GetAsyncKeyState 2 word
+USER 250 GetMenuState 6 word word word
+USER 251 SendDriverMessage 12 word word long long
+USER 252 OpenDriver 12 str str long
+USER 253 CloseDriver 10 word long long
+USER 254 GetDriverModuleHandle 2 word
+USER 255 DefDriverProc 16 long word word long long
+USER 256 GetDriverInfo 6 word ptr
+USER 257 GetNextDriver 6 word long
+USER 258 MapWindowPoints 10 word word ptr word
+USER 259 BeginDeferWindowPos 2 s_word
+USER 260 DeferWindowPos 16 word word word s_word s_word s_word s_word word
+USER 261 EndDeferWindowPos 2 word
+USER 262 GetWindow 4 word word
+USER 263 GetMenuItemCount 2 word
+USER 264 GetMenuItemID 4 word word
+USER 265 ShowOwnedPopups 4 word word
+USER 266 SetMessageQueue 2 word
+USER 267 ShowScrollBar 6 word word word
+USER 268 GlobalAddAtom 4 str
+USER 269 GlobalDeleteAtom 2 word
+USER 270 GlobalFindAtom 4 str
+USER 271 GlobalGetAtomName 8 word ptr s_word
+USER 272 IsZoomed 2 word
+USER 273 ControlPanelInfo 8 word word str
+USER 274 GetNextQueueWindow -1 stub
+USER 275 RepaintScreen -1 stub
+USER 276 LockMyTask -1 stub
+USER 277 GetDlgCtrlID 2 word
+USER 278 GetDesktopHwnd 0 -
+USER 279 OldSetDeskPattern 0 -
+USER 280 SetSystemMenu 4 word word
+USER 281 GetSysColorBrush 2 word
+USER 282 SelectPalette 6 word word word
+USER 283 RealizePalette 2 word
+USER 284 GetFreeSystemResources 2 word
+USER 285 SetDeskWallpaper 4 str
+USER 286 GetDesktopWindow 0 -
+USER 287 GetLastActivePopup 2 word
+USER 288 GetMessageExtraInfo 0 -
+USER 289 keybd_event 0 -
+USER 290 RedrawWindow 10 word ptr word word
+USER 291 SetWindowsHookEx 10 s_word segptr word word
+USER 292 UnhookWindowsHookEx 4 segptr
+USER 293 CallNextHookEx 12 segptr s_word word long
+USER 294 LockWindowUpdate 2 word
+USER 299 mouse_event 0 -
+USER 300 UnloadInstalledDrivers -1 stub
+USER 301 EDITWNDPROC -1 stub
+USER 302 STATICWNDPROC -1 stub
+USER 303 BUTTONWNDPROC -1 stub
+USER 304 SBWNDPROC -1 stub
+USER 305 DESKTOPWNDPROC -1 stub
+USER 306 MENUWNDPROC -1 stub
+USER 307 LBOXCTLWNDPROC -1 stub
+USER 308 DefDlgProc 10 word word word long
+USER 309 GetClipCursor 4 ptr
+USER 314 SignalProc 10 word word word word word
+USER 319 ScrollWindowEx 22 word s_word s_word ptr ptr word ptr word
+USER 320 SysErrorBox -1 stub
+USER 321 SetEventHook 4 segptr
+USER 322 WinOldAppHackOMatic -1 stub
+USER 323 GetMessage2 -1 stub
+USER 324 FillWindow 8 word word word word
+USER 325 PaintRect 12 word word word word ptr
+USER 326 GetControlBrush 6 word word word
+USER 331 EnableHardwareInput 2 word
+USER 332 UserYield 0 -
+USER 333 IsUserIdle 0 -
+USER 334 GetQueueStatus 2 word
+USER 335 GetInputState 0 -
+USER 336 LoadCursorIconHandler 6 word word word
+USER 337 GetMouseEventProc 0 -
+USER 338 ECGETDS -1 stub
+USER 343 GetFilePortName -1 stub
+USER 344 COMBOBOXCTLWNDPROC -1 stub
+USER 345 BEAR345 -1 stub
+USER 356 LoadDIBCursorHandler 6 word word word
+USER 357 LoadDIBIconHandler 6 word word word
+USER 358 IsMenu 2 word
+USER 359 GetDCEx 8 word word long
+USER 362 DCHook 12 word word long long
+USER 364 LookupIconIdFromDirectoryEx 12 ptr word word word word
+USER 368 CopyIcon 4 word word
+USER 369 CopyCursor 4 word word
+USER 370 GetWindowPlacement 6 word ptr
+USER 371 SetWindowPlacement 6 word ptr
+USER 372 GetInternalIconHeader -1 stub
+USER 373 SubtractRect 12 ptr ptr ptr
+USER 374 DllEntryPoint 16 long word word word long word
+USER 375 DrawTextEx -1 stub
+USER 376 SetMessageExtraInfo -1 stub
+USER 378 SetPropEx -1 stub
+USER 379 GetPropEx -1 stub
+USER 380 RemovePropEx -1 stub
+USER 382 SetWindowContextHelpID -1 stub
+USER 383 GetWindowContextHelpID -1 stub
+USER 384 SetMenuContextHelpId 4 word word
+USER 385 GetMenuContextHelpId 2 word
+USER 389 LoadImage 14 word str word word word word
+USER 390 CopyImage 10 word word word word word
+USER 391 SignalProc32 14 long long long word
+USER 394 DrawIconEx 18 word word word word word word word word word
+USER 395 GetIconInfo 6 word ptr
+USER 397 RegisterClassEx 4 ptr
+USER 398 GetClassInfoEx 10 word segstr ptr
+USER 399 ChildWindowFromPointEx 8 word long word
+USER 400 FinalUserInit 0 -
+USER 402 GetPriorityClipboardFormat 6 ptr s_word
+USER 403 UnregisterClass 6 str word
+USER 404 GetClassInfo 10 word segstr ptr
+USER 406 CreateCursor 18 word word word word word ptr ptr
+USER 407 CreateIcon 18 word word word word word ptr ptr
+USER 408 CreateCursorIconIndirect 14 word ptr ptr ptr
+USER 409 InitThreadInput 4 word word
+USER 410 InsertMenu 12 word word word word segptr
+USER 411 AppendMenu 10 word word word segptr
+USER 412 RemoveMenu 6 word word word
+USER 413 DeleteMenu 6 word word word
+USER 414 ModifyMenu 12 word word word word segptr
+USER 415 CreatePopupMenu 0 -
+USER 416 TrackPopupMenu 16 word word s_word s_word s_word word ptr
+USER 417 GetMenuCheckMarkDimensions 0 -
+USER 418 SetMenuItemBitmaps 10 word word word word word
+USER 421 wvsprintf 12 ptr str ptr
+USER 422 DlgDirSelectEx 10 word ptr word word
+USER 423 DlgDirSelectComboBoxEx 10 word ptr word word
+USER 427 FindWindowEx 12 word word str str
+USER 428 TileWindows -1 stub
+USER 429 CascadeWindows -1 stub
+USER 430 lstrcmp 8 str str
+USER 431 AnsiUpper 4 segstr
+USER 432 AnsiLower 4 segstr
+USER 433 IsCharAlpha 2 word
+USER 434 IsCharAlphaNumeric 2 word
+USER 435 IsCharUpper 2 word
+USER 436 IsCharLower 2 word
+USER 437 AnsiUpperBuff 6 str word
+USER 438 AnsiLowerBuff 6 str word
+USER 441 InsertMenuItem 10 word word word ptr
+USER 443 GetMenuItemInfo -1 stub
+USER 445 DefFrameProc 12 word word word word long
+USER 446 SetMenuItemInfo -1 stub
+USER 447 DefMDIChildProc 10 word word word long
+USER 448 DrawAnimatedRects 12 word word ptr ptr
+USER 449 DrawState 24 word word segptr long word s_word s_word s_word s_word word
+USER 450 CreateIconFromResourceEx 20 ptr long word long word word word
+USER 451 TranslateMDISysAccel 6 word ptr
+USER 452 CreateWindowEx 34 long str str long s_word s_word s_word s_word word word word segptr
+USER 454 AdjustWindowRectEx 14 ptr long word long
+USER 455 GetIconID 6 word long
+USER 456 LoadIconHandler 4 word word
+USER 457 DestroyIcon 2 word
+USER 458 DestroyCursor 2 word
+USER 459 DumpIcon 16 segptr ptr ptr ptr
+USER 460 GetInternalWindowPos 10 word ptr ptr
+USER 461 SetInternalWindowPos 12 word word ptr ptr
+USER 462 CalcChildScroll 4 word word
+USER 463 ScrollChildren 10 word word word long
+USER 464 DragObject 12 word word word word word word
+USER 465 DragDetect 6 word long
+USER 466 DrawFocusRect 6 word ptr
+USER 470 StringFunc -1 stub
+USER 471 lstrcmpi 8 str str
+USER 472 AnsiNext 4 segptr
+USER 473 AnsiPrev 8 str segptr
+USER 475 SetScrollInfo 10 word s_word ptr word
+USER 476 GetScrollInfo 8 word s_word ptr
+USER 477 GetKeyboardLayoutName 4 ptr
+USER 478 LoadKeyboardLayout -1 stub
+USER 479 MenuItemFromPoint -1 stub
+USER 480 GetUserLocalObjType -1 stub
+USER 482 EnableScrollBar 6 word word word
+USER 483 SystemParametersInfo 10 word word ptr word
+USER 489 USER_489 0 -
+USER 490 USER_490 0 -
+USER 492 USER_492 0 -
+USER 496 USER_496 0 -
+USER 498 BEAR498 -1 stub
+USER 499 WNetErrorText 8 word ptr word
+USER 500 FARCALLNETDRIVER -1 stub
+USER 501 WNetOpenJob 14 ptr ptr word ptr
+USER 502 WNetCloseJob 10 word ptr ptr
+USER 503 WNetAbortJob 6 ptr word
+USER 504 WNetHoldJob 6 ptr word
+USER 505 WNetReleaseJob 6 ptr word
+USER 506 WNetCancelJob 6 ptr word
+USER 507 WNetSetJobCopies 8 ptr word word
+USER 508 WNetWatchQueue 12 word ptr ptr word
+USER 509 WNetUnwatchQueue 4 str
+USER 510 WNetLockQueueData 12 ptr ptr ptr
+USER 511 WNetUnlockQueueData 4 ptr
+USER 512 WNetGetConnection 12 ptr ptr ptr
+USER 513 WNetGetCaps 2 word
+USER 514 WNetDeviceMode 2 word
+USER 515 WNetBrowseDialog 8 word word ptr
+USER 516 WNetGetUser 8 ptr ptr
+USER 517 WNetAddConnection 12 str str str
+USER 518 WNetCancelConnection 6 str word
+USER 519 WNetGetError 4 ptr
+USER 520 WNetGetErrorText 10 word ptr ptr
+USER 521 WNetEnable -1 stub
+USER 522 WNetDisable -1 stub
+USER 523 WNetRestoreConnection 6 word ptr
+USER 524 WNetWriteJob 10 word ptr ptr
+USER 525 WNetConnectDialog 4 word word
+USER 526 WNetDisconnectDialog 4 word word
+USER 527 WNetConnectionDialog 4 word word
+USER 528 WNetViewQueueDialog 6 word ptr
+USER 529 WNetPropertyDialog 12 word word word str word
+USER 530 WNetGetDirectoryType 8 ptr ptr
+USER 531 WNetDirectoryNotify 8 word ptr word
+USER 532 WNetGetPropertyText 16 word word str str word word
+USER 533 WNetInitialize -1 stub
+USER 534 WNetLogon -1 stub
+USER 535 WOWWORDBREAKPROC -1 stub
+USER 537 MOUSEEVENT -1 stub
+USER 538 KEYBDEVENT -1 stub
+USER 595 OLDEXITWINDOWS -1 stub
+USER 600 GetShellWindow 0 -
+USER 601 DoHotkeyStuff -1 stub
+USER 602 SetCheckCursorTimer -1 stub
+USER 604 BroadcastSystemMessage -1 stub
+USER 605 HackTaskMonitor -1 stub
+USER 606 FormatMessage 22 long segptr word word ptr word ptr
+USER 608 GetForegroundWindow 0 -
+USER 609 SetForegroundWindow 2 word
+USER 610 DestroyIcon32 4 word word
+USER 620 ChangeDisplaySettings 8 ptr long
+USER 621 EnumDisplaySettings 12 str long ptr
+USER 640 MsgWaitForMultipleObjects 20 long ptr long long long
+USER 650 ActivateKeyboardLayout -1 stub
+USER 651 GetKeyboardLayout -1 stub
+USER 652 GetKeyboardLayoutList -1 stub
+USER 654 UnloadKeyboardLayout -1 stub
+USER 655 PostPostedMessages -1 stub
+USER 656 DrawFrameControl 10 word ptr word word
+USER 657 DrawCaptionTemp 18 word word ptr word word ptr word
+USER 658 DispatchInput -1 stub
+USER 659 DrawEdge 10 word ptr word word
+USER 660 DrawCaption 10 word word ptr word
+USER 661 SetSysColorsTemp -1 stub
+USER 662 DrawMenubarTemp -1 stub
+USER 663 GetMenuDefaultItem -1 stub
+USER 664 SetMenuDefaultItem -1 stub
+USER 665 GetMenuItemRect 10 word word word ptr
+USER 666 CheckMenuRadioItem 10 word word word word word
+USER 667 TrackPopupMenuEx -1 stub
+USER 668 SetWindowRgn 6 word word word
+USER 669 GetWindowRgn -1 stub
+USER 800 CHOOSEFONT_CALLBACK16 -1 stub
+USER 801 FINDREPLACE_CALLBACK16 -1 stub
+USER 802 OPENFILENAME_CALLBACK16 -1 stub
+USER 803 PRINTDLG_CALLBACK16 -1 stub
+USER 804 CHOOSECOLOR_CALLBACK16 -1 stub
+USER 819 PeekMessage32 14 ptr word word word word word
+USER 820 GetMessage32 12 ptr word word word word
+USER 821 TranslateMessage32 6 ptr word
+USER 822 DispatchMessage32 6 ptr word
+USER 823 CallMsgFilter32 8 ptr word word
+USER 825 PostMessage32 -1 stub
+USER 826 PostThreadMessage32 -1 stub
+USER 827 MessageBoxIndirect 4 ptr
+USER 851 MsgThkConnectionDataLS -1 stub
+USER 853 FT_USRFTHKTHKCONNECTIONDATA -1 stub
+USER 854 FT__USRF2THKTHKCONNECTIONDATA -1 stub
+USER 855 Usr32ThkConnectionDataSL -1 stub
+USER 890 InstallIMT -1 stub
+USER 891 UninstallIMT -1 stub
+USER 902 LoadSystemLanguageString 12 word word ptr word word
+USER 905 ChangeDialogTemplate 0 -
+USER 906 GetNumLanguages 0 -
+USER 907 GetLanguageName 10 word word ptr word
+USER 909 SetWindowTextEx 8 word str word
+USER 910 BiDiMessageBoxEx 0 -
+USER 911 SetDlgItemTextEx 10 word word str word
+USER 912 ChangeKeyboardLanguage 4 word word
+USER 913 GetCodePageSystemFont 4 word word
+USER 914 QueryCodePage 10 word word word long
+USER 915 GetAppCodePage 2 word
+USER 916 CreateDialogIndirectParamML 26 word ptr word ptr long word word str word
+USER 918 DialogBoxIndirectParamML 24 word word word ptr long word word str word
+USER 919 LoadLanguageString 12 word word word ptr word
+USER 920 SetAppCodePage 8 word word word word
+USER 922 GetBaseCodePage 0 -
+USER 923 FindLanguageResource 12 word str str word
+USER 924 ChangeKeyboardCodePage 4 word word
+USER 930 MessageBoxEx 14 word str str word word
+USER 1000 SetProcessDefaultLayout 4 long
+USER 1001 GetProcessDefaultLayout 4 ptr
+USER 1010 __wine_call_wndproc 14 word word word long long
+GDI 1 SetBkColor 6 word long
+GDI 2 SetBkMode 4 word word
+GDI 3 SetMapMode 4 word word
+GDI 4 SetROP2 4 word word
+GDI 5 SetRelAbs 4 word word
+GDI 6 SetPolyFillMode 4 word word
+GDI 7 SetStretchBltMode 4 word word
+GDI 8 SetTextCharacterExtra 4 word s_word
+GDI 9 SetTextColor 6 word long
+GDI 10 SetTextJustification 6 word s_word s_word
+GDI 11 SetWindowOrg 6 word s_word s_word
+GDI 12 SetWindowExt 6 word s_word s_word
+GDI 13 SetViewportOrg 6 word s_word s_word
+GDI 14 SetViewportExt 6 word s_word s_word
+GDI 15 OffsetWindowOrg 6 word s_word s_word
+GDI 16 ScaleWindowExt 10 word s_word s_word s_word s_word
+GDI 17 OffsetViewportOrg 6 word s_word s_word
+GDI 18 ScaleViewportExt 10 word s_word s_word s_word s_word
+GDI 19 LineTo 6 word s_word s_word
+GDI 20 MoveTo 6 word s_word s_word
+GDI 21 ExcludeClipRect 10 word s_word s_word s_word s_word
+GDI 22 IntersectClipRect 10 word s_word s_word s_word s_word
+GDI 23 Arc 18 word s_word s_word s_word s_word s_word s_word s_word s_word
+GDI 24 Ellipse 10 word s_word s_word s_word s_word
+GDI 25 FloodFill 10 word s_word s_word long
+GDI 26 Pie 18 word s_word s_word s_word s_word s_word s_word s_word s_word
+GDI 27 Rectangle 10 word s_word s_word s_word s_word
+GDI 28 RoundRect 14 word s_word s_word s_word s_word s_word s_word
+GDI 29 PatBlt 14 word s_word s_word s_word s_word long
+GDI 30 SaveDC 2 word
+GDI 31 SetPixel 10 word s_word s_word long
+GDI 32 OffsetClipRgn 6 word s_word s_word
+GDI 33 TextOut 12 word s_word s_word str word
+GDI 34 BitBlt 20 word s_word s_word s_word s_word word s_word s_word long
+GDI 35 StretchBlt 24 word s_word s_word s_word s_word word s_word s_word s_word s_word long
+GDI 36 Polygon 8 word ptr word
+GDI 37 Polyline 8 word ptr word
+GDI 38 Escape 14 word word word segptr ptr
+GDI 39 RestoreDC 4 word s_word
+GDI 40 FillRgn 6 word word word
+GDI 41 FrameRgn 10 word word word word word
+GDI 42 InvertRgn 4 word word
+GDI 43 PaintRgn 4 word word
+GDI 44 SelectClipRgn 4 word word
+GDI 45 SelectObject 4 word word
+GDI 46 BITMAPBITS -1 stub
+GDI 47 CombineRgn 8 word word word s_word
+GDI 48 CreateBitmap 12 word word word word ptr
+GDI 49 CreateBitmapIndirect 4 ptr
+GDI 50 CreateBrushIndirect 4 ptr
+GDI 51 CreateCompatibleBitmap 6 word word word
+GDI 52 CreateCompatibleDC 2 word
+GDI 53 CreateDC 16 str str str ptr
+GDI 54 CreateEllipticRgn 8 s_word s_word s_word s_word
+GDI 55 CreateEllipticRgnIndirect 4 ptr
+GDI 56 CreateFont 30 s_word s_word s_word s_word s_word word word word word word word word word str
+GDI 57 CreateFontIndirect 4 ptr
+GDI 58 CreateHatchBrush 6 word long
+GDI 60 CreatePatternBrush 2 word
+GDI 61 CreatePen 8 s_word s_word long
+GDI 62 CreatePenIndirect 4 ptr
+GDI 63 CreatePolygonRgn 8 ptr word word
+GDI 64 CreateRectRgn 8 s_word s_word s_word s_word
+GDI 65 CreateRectRgnIndirect 4 ptr
+GDI 66 CreateSolidBrush 4 long
+GDI 67 DPtoLP 8 word ptr s_word
+GDI 68 DeleteDC 2 word
+GDI 69 DeleteObject 2 word
+GDI 70 EnumFonts 14 word str segptr long
+GDI 71 EnumObjects 12 word word segptr long
+GDI 72 EqualRgn 4 word word
+GDI 73 ExcludeVisRect 10 word s_word s_word s_word s_word
+GDI 74 GetBitmapBits 10 word long ptr
+GDI 75 GetBkColor 2 word
+GDI 76 GetBkMode 2 word
+GDI 77 GetClipBox 6 word ptr
+GDI 78 GetCurrentPosition 2 word
+GDI 79 GetDCOrg 2 word
+GDI 80 GetDeviceCaps 4 word s_word
+GDI 81 GetMapMode 2 word
+GDI 82 GetObject 8 word s_word ptr
+GDI 83 GetPixel 6 word s_word s_word
+GDI 84 GetPolyFillMode 2 word
+GDI 85 GetROP2 2 word
+GDI 86 GetRelAbs 2 word
+GDI 87 GetStockObject 2 word
+GDI 88 GetStretchBltMode 2 word
+GDI 89 GetTextCharacterExtra 2 word
+GDI 90 GetTextColor 2 word
+GDI 91 GetTextExtent 8 word ptr s_word
+GDI 92 GetTextFace 8 word s_word ptr
+GDI 93 GetTextMetrics 6 word ptr
+GDI 94 GetViewportExt 2 word
+GDI 95 GetViewportOrg 2 word
+GDI 96 GetWindowExt 2 word
+GDI 97 GetWindowOrg 2 word
+GDI 98 IntersectVisRect 10 word s_word s_word s_word s_word
+GDI 99 LPtoDP 8 word ptr s_word
+GDI 100 LineDDA 16 s_word s_word s_word s_word segptr long
+GDI 101 OffsetRgn 6 word s_word s_word
+GDI 102 OffsetVisRgn 6 word s_word s_word
+GDI 103 PtVisible 6 word s_word s_word
+GDI 104 RectVisibleOld 6 word ptr
+GDI 105 SelectVisRgn 4 word word
+GDI 106 SetBitmapBits 10 word long ptr
+GDI 117 SetDCOrg 6 word s_word s_word
+GDI 118 InternalCreateDC -1 stub
+GDI 119 AddFontResource 4 str
+GDI 120 GetContinuingTextExtent -1 stub
+GDI 121 Death 2 word
+GDI 122 Resurrection 14 word word word word word word word
+GDI 123 PlayMetaFile 4 word word
+GDI 124 GetMetaFile 4 str
+GDI 125 CreateMetaFile 4 str
+GDI 126 CloseMetaFile 2 word
+GDI 127 DeleteMetaFile 2 word
+GDI 128 MulDiv 6 s_word s_word s_word
+GDI 129 SaveVisRgn 2 word
+GDI 130 RestoreVisRgn 2 word
+GDI 131 InquireVisRgn 2 word
+GDI 132 SetEnvironment 10 str str word
+GDI 133 GetEnvironment 10 str str word
+GDI 134 GetRgnBox 6 word ptr
+GDI 136 RemoveFontResource 4 str
+GDI 137 GSV -1 stub
+GDI 138 DPXlate -1 stub
+GDI 139 SetWinViewExt -1 stub
+GDI 140 ScaleExt -1 stub
+GDI 141 WordSet -1 stub
+GDI 142 RectStuff -1 stub
+GDI 143 OffsetOrg -1 stub
+GDI 144 LockDC -1 stub
+GDI 145 UnlockDC -1 stub
+GDI 146 LockUnlock -1 stub
+GDI 147 GDI_FarFrame -1 stub
+GDI 148 SetBrushOrg 6 word s_word s_word
+GDI 149 GetBrushOrg 2 word
+GDI 150 UnrealizeObject 2 word
+GDI 151 CopyMetaFile 6 word str
+GDI 152 GDIInitApp -1 stub
+GDI 153 CreateIC 16 str str str ptr
+GDI 154 GetNearestColor 6 word long
+GDI 155 QueryAbort 4 word word
+GDI 156 CreateDiscardableBitmap 6 word word word
+GDI 157 CompatibleBitmap -1 stub
+GDI 158 EnumCallback -1 stub
+GDI 159 GetMetaFileBits 2 word
+GDI 160 SetMetaFileBits 2 word
+GDI 161 PtInRegion 6 word s_word s_word
+GDI 162 GetBitmapDimension 2 word
+GDI 163 SetBitmapDimension 6 word s_word s_word
+GDI 164 PixToLine -1 stub
+GDI 169 IsDCDirty -1 stub
+GDI 170 SetDCStatus -1 stub
+GDI 171 LVBUNION -1 stub
+GDI 172 SetRectRgn 10 word s_word s_word s_word s_word
+GDI 173 GetClipRgn 2 word
+GDI 174 BLOAT -1 stub
+GDI 175 EnumMetaFile 12 word word segptr long
+GDI 176 PlayMetaFileRecord 12 word ptr ptr word
+GDI 177 RCOS -1 stub
+GDI 178 RSIN -1 stub
+GDI 179 GetDCState 2 word
+GDI 180 SetDCState 4 word word
+GDI 181 RectInRegionOld 6 word ptr
+GDI 182 REQUESTSEM -1 stub
+GDI 183 CLEARSEM -1 stub
+GDI 184 STUFFVISIBLE -1 stub
+GDI 185 STUFFINREGION -1 stub
+GDI 186 DELETEABOVELINEFONTS -1 stub
+GDI 188 GetTextExtentEx -1 stub
+GDI 190 SetDCHook 10 word segptr long
+GDI 191 GetDCHook 6 word ptr
+GDI 192 SetHookFlags 4 word word
+GDI 193 SetBoundsRect 8 word ptr word
+GDI 194 GetBoundsRect 8 word ptr word
+GDI 195 SelectBitmap -1 stub
+GDI 196 SetMetaFileBitsBetter 2 word
+GDI 201 DMBITBLT -1 stub
+GDI 202 DMCOLORINFO -1 stub
+GDI 206 dmEnumDFonts -1 stub
+GDI 207 DMENUMOBJ -1 stub
+GDI 208 DMOUTPUT -1 stub
+GDI 209 DMPIXEL -1 stub
+GDI 210 dmRealizeObject -1 stub
+GDI 211 DMSTRBLT -1 stub
+GDI 212 DMSCANLR -1 stub
+GDI 213 BRUTE -1 stub
+GDI 214 DMEXTTEXTOUT -1 stub
+GDI 215 DMGETCHARWIDTH -1 stub
+GDI 216 DMSTRETCHBLT -1 stub
+GDI 217 DMDIBBITS -1 stub
+GDI 218 DMSTRETCHDIBITS -1 stub
+GDI 219 DMSETDIBTODEV -1 stub
+GDI 220 DMTRANSPOSE -1 stub
+GDI 230 CreatePQ 2 word
+GDI 231 MinPQ 2 word
+GDI 232 ExtractPQ 2 word
+GDI 233 InsertPQ 6 word word word
+GDI 234 SizePQ 4 word word
+GDI 235 DeletePQ 2 word
+GDI 240 OpenJob 10 str str word
+GDI 241 WriteSpool 8 word ptr word
+GDI 242 WriteDialog 8 word str word
+GDI 243 CloseJob 2 word
+GDI 244 DeleteJob 4 word word
+GDI 245 GetSpoolJob 6 word ptr
+GDI 246 StartSpoolPage 2 word
+GDI 247 EndSpoolPage 2 word
+GDI 248 QueryJob -1 stub
+GDI 250 Copy 10 ptr ptr word
+GDI 253 DeleteSpoolPage -1 stub
+GDI 254 SpoolFile -1 stub
+GDI 267 StartDocPrintEra -1 stub
+GDI 268 StartPagePrinter -1 stub
+GDI 269 WritePrinter -1 stub
+GDI 270 EndPagePrinter -1 stub
+GDI 271 AbortPrinter -1 stub
+GDI 272 EndDocPrinter -1 stub
+GDI 274 ClosePrinter -1 stub
+GDI 280 GetRealDriverInfo -1 stub
+GDI 281 DrvSetPrinterData 20 str str long ptr long
+GDI 282 DrvGetPrinterData 24 str str ptr ptr long ptr
+GDI 299 ENGINEGETCHARWIDTHEX -1 stub
+GDI 300 EngineEnumerateFont 12 str segptr long
+GDI 301 EngineDeleteFont 4 ptr
+GDI 302 EngineRealizeFont 12 ptr ptr ptr
+GDI 303 EngineGetCharWidth 12 ptr word word ptr
+GDI 304 EngineSetFontContext 6 ptr word
+GDI 305 EngineGetGlyphBMP 22 word ptr word word ptr long ptr
+GDI 306 EngineMakeFontDir 10 word ptr ptr
+GDI 307 GetCharABCWidths 10 word word word ptr
+GDI 308 GetOutlineTextMetrics 8 word word ptr
+GDI 309 GetGlyphOutline 22 word word word ptr long ptr ptr
+GDI 310 CreateScalableFontResource 14 word str str str
+GDI 311 GetFontData 18 word long long ptr long
+GDI 312 ConvertOutLineFontFile -1 stub
+GDI 313 GetRasterizerCaps 6 ptr word
+GDI 314 EngineExtTextOut -1 stub
+GDI 315 EngineRealizeFontExt 16 long long long long
+GDI 316 EngineGetCharWidthStr -1 stub
+GDI 317 EngineGetGlyphBmpExt -1 stub
+GDI 330 EnumFontFamilies 14 word str segptr long
+GDI 332 GetKerningPairs 8 word word ptr
+GDI 345 GetTextAlign 2 word
+GDI 346 SetTextAlign 4 word word
+GDI 347 MFDRAWTEXT -1 stub
+GDI 348 Chord 18 word s_word s_word s_word s_word s_word s_word s_word s_word
+GDI 349 SetMapperFlags 6 word long
+GDI 350 GetCharWidth 10 word word word ptr
+GDI 351 ExtTextOut 22 word s_word s_word word ptr str word ptr
+GDI 352 GetPhysicalFontHandle -1 stub
+GDI 353 GetAspectRatioFilter -1 stub
+GDI 354 ShrinkGDIHeap -1 stub
+GDI 355 FTrapping0 -1 stub
+GDI 360 CreatePalette 4 ptr
+GDI 361 GDISelectPalette 6 word word word
+GDI 362 GDIRealizePalette 2 word
+GDI 363 GetPaletteEntries 10 word word word ptr
+GDI 364 SetPaletteEntries 10 word word word ptr
+GDI 365 RealizeDefaultPalette 2 word
+GDI 366 UpdateColors 2 word
+GDI 367 AnimatePalette 10 word word word ptr
+GDI 368 ResizePalette 4 word word
+GDI 370 GetNearestPaletteIndex 6 word long
+GDI 372 ExtFloodFill 12 word s_word s_word long word
+GDI 373 SetSystemPaletteUse 4 word word
+GDI 374 GetSystemPaletteUse 2 word
+GDI 375 GetSystemPaletteEntries 10 word word word ptr
+GDI 376 ResetDC 6 word ptr
+GDI 377 StartDoc 6 word ptr
+GDI 378 EndDoc 2 word
+GDI 379 StartPage 2 word
+GDI 380 EndPage 2 word
+GDI 381 SetAbortProc 6 word segptr
+GDI 382 AbortDoc 2 word
+GDI 400 FastWindowFrame 14 word ptr s_word s_word long
+GDI 401 GDIMOVEBITMAP -1 stub
+GDI 402 GDIGETBITSGLOBAL -1 stub
+GDI 403 GdiInit2 4 word word
+GDI 404 GetTTGlyphIndexMap -1 stub
+GDI 405 FinalGdiInit 2 word
+GDI 406 CREATEREALBITMAPINDIRECT -1 stub
+GDI 407 CreateUserBitmap 12 word word word word ptr
+GDI 408 CREATEREALBITMAP -1 stub
+GDI 409 CreateUserDiscardableBitmap 6 word word word
+GDI 410 IsValidMetaFile 2 word
+GDI 411 GetCurLogFont 2 word
+GDI 412 IsDCCurrentPalette 2 word
+GDI 439 StretchDIBits 32 word s_word s_word s_word s_word s_word s_word s_word s_word ptr ptr word long
+GDI 440 SetDIBits 18 word word word word ptr ptr word
+GDI 441 GetDIBits 18 word word word word ptr ptr word
+GDI 442 CreateDIBitmap 20 word ptr long ptr ptr word
+GDI 443 SetDIBitsToDevice 28 word s_word s_word s_word s_word s_word s_word word word ptr ptr word
+GDI 444 CreateRoundRectRgn 12 s_word s_word s_word s_word s_word s_word
+GDI 445 CreateDIBPatternBrush 4 word word
+GDI 449 DEVICECOLORMATCH -1 stub
+GDI 450 PolyPolygon 12 word ptr ptr word
+GDI 451 CreatePolyPolygonRgn 12 ptr ptr word word
+GDI 452 GdiSeeGdiDo 8 word word word word
+GDI 460 GDITASKTERMINATION -1 stub
+GDI 461 SetObjectOwner 4 word word
+GDI 462 IsGDIObject 2 word
+GDI 463 MakeObjectPrivate 4 word word
+GDI 464 FIXUPBOGUSPUBLISHERMETAFILE -1 stub
+GDI 465 RectVisible 6 word ptr
+GDI 466 RectInRegion 6 word ptr
+GDI 467 UNICODETOANSI -1 stub
+GDI 468 GetBitmapDimensionEx 6 word ptr
+GDI 469 GetBrushOrgEx 6 word ptr
+GDI 470 GetCurrentPositionEx 6 word ptr
+GDI 471 GetTextExtentPoint 12 word ptr s_word ptr
+GDI 472 GetViewportExtEx 6 word ptr
+GDI 473 GetViewportOrgEx 6 word ptr
+GDI 474 GetWindowExtEx 6 word ptr
+GDI 475 GetWindowOrgEx 6 word ptr
+GDI 476 OffsetViewportOrgEx 10 word s_word s_word ptr
+GDI 477 OffsetWindowOrgEx 10 word s_word s_word ptr
+GDI 478 SetBitmapDimensionEx 10 word s_word s_word ptr
+GDI 479 SetViewportExtEx 10 word s_word s_word ptr
+GDI 480 SetViewportOrgEx 10 word s_word s_word ptr
+GDI 481 SetWindowExtEx 10 word s_word s_word ptr
+GDI 482 SetWindowOrgEx 10 word s_word s_word ptr
+GDI 483 MoveToEx 10 word s_word s_word ptr
+GDI 484 ScaleViewportExtEx 14 word s_word s_word s_word s_word ptr
+GDI 485 ScaleWindowExtEx 14 word s_word s_word s_word s_word ptr
+GDI 486 GetAspectRatioFilterEx 6 word ptr
+GDI 489 CreateDIBSection 20 word ptr word ptr long long
+GDI 490 CloseEnhMetafile -1 stub
+GDI 491 CopyEnhMetafile -1 stub
+GDI 492 CreateEnhMetafile -1 stub
+GDI 493 DeleteEnhMetafile -1 stub
+GDI 495 GDIComment -1 stub
+GDI 496 GetEnhMetafile -1 stub
+GDI 497 GetEnhMetafileBits -1 stub
+GDI 498 GetEnhMetafileDescription -1 stub
+GDI 499 GetEnhMetafileHeader -1 stub
+GDI 501 GetEnhMetafilePaletteEntries -1 stub
+GDI 502 PolyBezier 8 word ptr word
+GDI 503 PolyBezierTo 8 word ptr word
+GDI 504 PlayEnhMetafileRecord -1 stub
+GDI 505 SetEnhMetafileBits -1 stub
+GDI 506 SetMetaRgn -1 stub
+GDI 508 ExtSelectClipRgn 6 word word word
+GDI 511 AbortPath 2 word
+GDI 512 BeginPath 2 word
+GDI 513 CloseFigure 2 word
+GDI 514 EndPath 2 word
+GDI 515 FillPath 2 word
+GDI 516 FlattenPath 2 word
+GDI 517 GetPath 12 word ptr ptr word
+GDI 518 PathToRegion 2 word
+GDI 519 SelectClipPath 4 word word
+GDI 520 StrokeAndFillPath 2 word
+GDI 521 StrokePath 2 word
+GDI 522 WidenPath 2 word
+GDI 523 ExtCreatePen -1 stub
+GDI 524 GetArcDirection 2 word
+GDI 525 SetArcDirection 4 word word
+GDI 526 GetMiterLimit -1 stub
+GDI 527 SetMiterLimit -1 stub
+GDI 528 GDIParametersInfo -1 stub
+GDI 529 CreateHalftonePalette 2 word
+GDI 530 RawTextOut 0 -
+GDI 531 RawExtTextOut 0 -
+GDI 532 RawGetTextExtent 8 word str word
+GDI 536 BiDiLayout 0 -
+GDI 538 BiDiCreateTabString 0 -
+GDI 540 BiDiGlyphOut 0 -
+GDI 543 BiDiGetStringExtent 0 -
+GDI 555 BiDiDeleteString 0 -
+GDI 556 BiDiSetDefaults 0 -
+GDI 558 BiDiGetDefaults 0 -
+GDI 560 BiDiShape 0 -
+GDI 561 BiDiFontComplement 0 -
+GDI 564 BiDiSetKashida 0 -
+GDI 565 BiDiKExtTextOut 0 -
+GDI 566 BiDiShapeEx 0 -
+GDI 569 BiDiCreateStringEx 0 -
+GDI 571 GetTextExtentRtoL 0 -
+GDI 572 GetHDCCharSet 0 -
+GDI 573 BiDiLayoutEx 0 -
+GDI 602 SetDIBColorTable 10 word word word ptr
+GDI 603 GetDIBColorTable 10 word word word ptr
+GDI 604 SetSolidBrush 6 word long
+GDI 605 SysDeleteObject 2 word
+GDI 606 SetMagicColors 8 word long word
+GDI 607 GetRegionData 10 word long ptr
+GDI 608 ExtCreateRegion -1 stub
+GDI 609 GdiFreeResources 4 long
+GDI 610 GdiSignalProc32 14 long long long word
+GDI 611 GetRandomRgn -1 stub
+GDI 612 GetTextCharset 2 word
+GDI 613 EnumFontFamiliesEx 18 word ptr segptr long long
+GDI 614 AddLpkToGDI -1 stub
+GDI 615 GetCharacterPlacement -1 stub
+GDI 616 GetFontLanguageInfo 2 word
+GDI 650 BuildInverseTableDIB -1 stub
+GDI 701 GDITHKCONNECTIONDATALS -1 stub
+GDI 702 FT_GDIFTHKTHKCONNECTIONDATA -1 stub
+GDI 703 FDTHKCONNECTIONDATASL -1 stub
+GDI 704 ICMTHKCONNECTIONDATASL -1 stub
+GDI 820 ICMCreateTransform -1 stub
+GDI 821 ICMDeleteTransform -1 stub
+GDI 822 ICMTranslateRGB -1 stub
+GDI 823 ICMTranslateRGBs -1 stub
+GDI 824 ICMCheckColorsInGamut -1 stub
+GDI 1000 SetLayout 6 word long
+GDI 1001 GetLayout -1 stub
+MMSYSTEM 1 WEP 10 word word word ptr
+MMSYSTEM 2 sndPlaySound 6 ptr word
+MMSYSTEM 3 PlaySound 10 ptr word long
+MMSYSTEM 4 DllEntryPoint 16 long word word word long word
+MMSYSTEM 5 mmsystemGetVersion 0 -
+MMSYSTEM 6 DriverProc 16 long word word long long
+MMSYSTEM 8 WMMMidiRunOnce 0 -
+MMSYSTEM 30 OutputDebugStr 4 str
+MMSYSTEM 31 DriverCallback 22 long word word word long long long
+MMSYSTEM 32 StackEnter 0 -
+MMSYSTEM 33 StackLeave 0 -
+MMSYSTEM 34 MMDRVINSTALL -1 stub
+MMSYSTEM 101 joyGetNumDevs 0 -
+MMSYSTEM 102 joyGetDevCaps 8 word ptr word
+MMSYSTEM 103 joyGetPos 6 word ptr
+MMSYSTEM 104 joyGetThreshold 6 word ptr
+MMSYSTEM 105 joyReleaseCapture 2 word
+MMSYSTEM 106 joySetCapture 8 word word word word
+MMSYSTEM 107 joySetThreshold 4 word word
+MMSYSTEM 109 joySetCalibration 2 word
+MMSYSTEM 110 joyGetPosEx 6 word ptr
+MMSYSTEM 111 JOYCONFIGCHANGED -1 stub
+MMSYSTEM 201 midiOutGetNumDevs 0 -
+MMSYSTEM 202 midiOutGetDevCaps 8 word ptr word
+MMSYSTEM 203 midiOutGetErrorText 8 word ptr word
+MMSYSTEM 204 midiOutOpen 18 ptr word long long long
+MMSYSTEM 205 midiOutClose 2 word
+MMSYSTEM 206 midiOutPrepareHeader 8 word segptr word
+MMSYSTEM 207 midiOutUnprepareHeader 8 word segptr word
+MMSYSTEM 208 midiOutShortMsg 6 word long
+MMSYSTEM 209 midiOutLongMsg 8 word segptr word
+MMSYSTEM 210 midiOutReset 2 word
+MMSYSTEM 211 midiOutGetVolume 6 word ptr
+MMSYSTEM 212 midiOutSetVolume 6 word long
+MMSYSTEM 213 midiOutCachePatches 10 word word ptr word
+MMSYSTEM 214 midiOutCacheDrumPatches 10 word word ptr word
+MMSYSTEM 215 midiOutGetID 6 word ptr
+MMSYSTEM 216 midiOutMessage 12 word word long long
+MMSYSTEM 250 midiStreamProperty 10 word ptr long
+MMSYSTEM 251 midiStreamOpen 24 ptr ptr long long long long
+MMSYSTEM 252 midiStreamClose 2 word
+MMSYSTEM 253 midiStreamPosition 8 word ptr word
+MMSYSTEM 254 midiStreamOut 8 word ptr word
+MMSYSTEM 255 midiStreamPause 2 word
+MMSYSTEM 256 midiStreamRestart 2 word
+MMSYSTEM 257 midiStreamStop 2 word
+MMSYSTEM 301 midiInGetNumDevs 0 -
+MMSYSTEM 302 midiInGetDevCaps 8 word ptr word
+MMSYSTEM 303 midiInGetErrorText 8 word ptr word
+MMSYSTEM 304 midiInOpen 18 ptr word long long long
+MMSYSTEM 305 midiInClose 2 word
+MMSYSTEM 306 midiInPrepareHeader 8 word segptr word
+MMSYSTEM 307 midiInUnprepareHeader 8 word segptr word
+MMSYSTEM 308 midiInAddBuffer 8 word segptr word
+MMSYSTEM 309 midiInStart 2 word
+MMSYSTEM 310 midiInStop 2 word
+MMSYSTEM 311 midiInReset 2 word
+MMSYSTEM 312 midiInGetID 6 word ptr
+MMSYSTEM 313 midiInMessage 12 word word long long
+MMSYSTEM 350 auxGetNumDevs 0 -
+MMSYSTEM 351 auxGetDevCaps 8 word ptr word
+MMSYSTEM 352 auxGetVolume 6 word ptr
+MMSYSTEM 353 auxSetVolume 6 word long
+MMSYSTEM 354 auxOutMessage 12 word word long long
+MMSYSTEM 401 waveOutGetNumDevs 0 -
+MMSYSTEM 402 waveOutGetDevCaps 8 word ptr word
+MMSYSTEM 403 waveOutGetErrorText 8 word ptr word
+MMSYSTEM 404 waveOutOpen 22 ptr word ptr long long long
+MMSYSTEM 405 waveOutClose 2 word
+MMSYSTEM 406 waveOutPrepareHeader 8 word segptr word
+MMSYSTEM 407 waveOutUnprepareHeader 8 word segptr word
+MMSYSTEM 408 waveOutWrite 8 word segptr word
+MMSYSTEM 409 waveOutPause 2 word
+MMSYSTEM 410 waveOutRestart 2 word
+MMSYSTEM 411 waveOutReset 2 word
+MMSYSTEM 412 waveOutGetPosition 8 word ptr word
+MMSYSTEM 413 waveOutGetPitch 6 word ptr
+MMSYSTEM 414 waveOutSetPitch 6 word long
+MMSYSTEM 415 waveOutGetVolume 6 word ptr
+MMSYSTEM 416 waveOutSetVolume 6 word long
+MMSYSTEM 417 waveOutGetPlaybackRate 6 word ptr
+MMSYSTEM 418 waveOutSetPlaybackRate 6 word long
+MMSYSTEM 419 waveOutBreakLoop 2 word
+MMSYSTEM 420 waveOutGetID 6 word ptr
+MMSYSTEM 421 waveOutMessage 12 word word long long
+MMSYSTEM 501 waveInGetNumDevs 0 -
+MMSYSTEM 502 waveInGetDevCaps 8 word ptr word
+MMSYSTEM 503 waveInGetErrorText 8 word ptr word
+MMSYSTEM 504 waveInOpen 22 ptr word ptr long long long
+MMSYSTEM 505 waveInClose 2 word
+MMSYSTEM 506 waveInPrepareHeader 8 word segptr word
+MMSYSTEM 507 waveInUnprepareHeader 8 word segptr word
+MMSYSTEM 508 waveInAddBuffer 8 word segptr word
+MMSYSTEM 509 waveInStart 2 word
+MMSYSTEM 510 waveInStop 2 word
+MMSYSTEM 511 waveInReset 2 word
+MMSYSTEM 512 waveInGetPosition 8 word ptr word
+MMSYSTEM 513 waveInGetID 6 word ptr
+MMSYSTEM 514 waveInMessage 12 word word long long
+MMSYSTEM 601 timeGetSystemTime 6 ptr word
+MMSYSTEM 602 timeSetEvent 14 word word segptr long word
+MMSYSTEM 603 timeKillEvent 2 word
+MMSYSTEM 604 timeGetDevCaps 6 ptr word
+MMSYSTEM 605 timeBeginPeriod 2 word
+MMSYSTEM 606 timeEndPeriod 2 word
+MMSYSTEM 607 timeGetTime 0 -
+MMSYSTEM 701 mciSendCommand 12 word word long long
+MMSYSTEM 702 mciSendString 12 str ptr word word
+MMSYSTEM 703 mciGetDeviceID 4 ptr
+MMSYSTEM 705 mciLoadCommandResource 8 word str word
+MMSYSTEM 706 mciGetErrorString 10 long ptr word
+MMSYSTEM 707 mciSetDriverData 6 word long
+MMSYSTEM 708 mciGetDriverData 2 word
+MMSYSTEM 710 mciDriverYield 2 word
+MMSYSTEM 711 mciDriverNotify 6 word word word
+MMSYSTEM 712 mciExecute 4 ptr
+MMSYSTEM 713 mciFreeCommandResource 2 word
+MMSYSTEM 714 mciSetYieldProc 10 word ptr long
+MMSYSTEM 715 mciGetDeviceIDFromElementID 8 long ptr
+MMSYSTEM 716 mciGetYieldProc 6 word ptr
+MMSYSTEM 717 mciGetCreatorTask 2 word
+MMSYSTEM 800 mixerGetNumDevs 0 -
+MMSYSTEM 801 mixerGetDevCaps 8 word ptr word
+MMSYSTEM 802 mixerOpen 18 ptr word long long long
+MMSYSTEM 803 mixerClose 2 word
+MMSYSTEM 804 mixerMessage 12 word word long long
+MMSYSTEM 805 mixerGetLineInfo 10 word ptr long
+MMSYSTEM 806 mixerGetID 10 word ptr long
+MMSYSTEM 807 mixerGetLineControls 10 word ptr long
+MMSYSTEM 808 mixerGetControlDetails 10 word ptr long
+MMSYSTEM 809 mixerSetControlDetails 10 word ptr long
+MMSYSTEM 900 mmTaskCreate 12 long ptr long
+MMSYSTEM 902 mmTaskBlock 2 word
+MMSYSTEM 903 mmTaskSignal 2 word
+MMSYSTEM 904 mmGetCurrentTask 0 -
+MMSYSTEM 905 mmTaskYield 0 -
+MMSYSTEM 1100 DrvOpen 12 str str long
+MMSYSTEM 1101 DrvClose 10 word long long
+MMSYSTEM 1102 DrvSendMessage 12 word word long long
+MMSYSTEM 1103 DrvGetModuleHandle 2 word
+MMSYSTEM 1104 DrvDefDriverProc 16 long word word long long
+MMSYSTEM 1120 mmThreadCreate 16 segptr ptr long long
+MMSYSTEM 1121 mmThreadSignal 2 word
+MMSYSTEM 1122 mmThreadBlock 2 word
+MMSYSTEM 1123 mmThreadIsCurrent 2 word
+MMSYSTEM 1124 mmThreadIsValid 2 word
+MMSYSTEM 1125 mmThreadGetTask 2 word
+MMSYSTEM 1150 mmShowMMCPLPropertySheet 14 word str str str
+MMSYSTEM 1210 mmioOpen 12 str ptr long
+MMSYSTEM 1211 mmioClose 4 word word
+MMSYSTEM 1212 mmioRead 10 word ptr long
+MMSYSTEM 1213 mmioWrite 10 word ptr long
+MMSYSTEM 1214 mmioSeek 8 word long word
+MMSYSTEM 1215 mmioGetInfo 8 word ptr word
+MMSYSTEM 1216 mmioSetInfo 8 word ptr word
+MMSYSTEM 1217 mmioSetBuffer 12 word segptr long word
+MMSYSTEM 1218 mmioFlush 4 word word
+MMSYSTEM 1219 mmioAdvance 8 word ptr word
+MMSYSTEM 1220 mmioStringToFOURCC 6 str word
+MMSYSTEM 1221 mmioInstallIOProc 12 long ptr long
+MMSYSTEM 1222 mmioSendMessage 12 word word long long
+MMSYSTEM 1223 mmioDescend 12 word ptr ptr word
+MMSYSTEM 1224 mmioAscend 8 word ptr word
+MMSYSTEM 1225 mmioCreateChunk 8 word ptr word
+MMSYSTEM 1226 mmioRename 16 ptr ptr ptr long
+MMSYSTEM 2047 __wine_mmThreadEntryPoint 4 long
+SHELL 1 RegOpenKey 12 long str ptr
+SHELL 2 RegCreateKey 12 long str ptr
+SHELL 3 RegCloseKey 4 long
+SHELL 4 RegDeleteKey 8 long str
+SHELL 5 RegSetValue 20 long str long str long
+SHELL 6 RegQueryValue 16 long str ptr ptr
+SHELL 7 RegEnumKey 16 long long ptr long
+SHELL 9 DragAcceptFiles 4 word word
+SHELL 11 DragQueryFile 10 word s_word ptr s_word
+SHELL 12 DragFinish 2 word
+SHELL 13 DragQueryPoint 6 word ptr
+SHELL 20 ShellExecute 20 word str str str str s_word
+SHELL 21 FindExecutable 12 str str ptr
+SHELL 22 ShellAbout 12 word ptr ptr word
+SHELL 33 AboutDlgProc 10 word word word long
+SHELL 34 ExtractIcon 8 word str s_word
+SHELL 36 ExtractAssociatedIcon 10 word ptr ptr
+SHELL 37 DoEnvironmentSubst 6 ptr word
+SHELL 38 FindEnvironmentString 4 ptr
+SHELL 39 InternalExtractIcon 10 word ptr s_word word
+SHELL 40 ExtractIconEx 16 str word ptr ptr word
+SHELL 101 DllEntryPoint 16 long word word word long word
+SHELL 102 RegisterShellHook 4 word word
+SHELL 103 ShellHookProc 8 word word long
+SHELL 157 RESTARTDIALOG -1 stub
+SHELL 262 DriveType 4 long
+SHELL 401 SHCHECKDRIVE -1 stub
+TOOLHELP 50 GlobalHandleToSel 2 word
+TOOLHELP 51 GlobalFirst 6 ptr word
+TOOLHELP 52 GlobalNext 6 ptr word
+TOOLHELP 53 GlobalInfo 4 ptr
+TOOLHELP 54 GlobalEntryHandle 6 ptr word
+TOOLHELP 55 GlobalEntryModule 8 ptr word word
+TOOLHELP 56 LocalInfo 6 ptr word
+TOOLHELP 57 LocalFirst 6 ptr word
+TOOLHELP 58 LocalNext 4 ptr
+TOOLHELP 59 ModuleFirst 4 ptr
+TOOLHELP 60 ModuleNext 4 ptr
+TOOLHELP 61 ModuleFindName 8 ptr ptr
+TOOLHELP 62 ModuleFindHandle 6 ptr word
+TOOLHELP 63 TaskFirst 4 ptr
+TOOLHELP 64 TaskNext 4 ptr
+TOOLHELP 65 TaskFindHandle 6 ptr word
+TOOLHELP 66 StackTraceFirst 6 ptr word
+TOOLHELP 67 StackTraceCSIPFirst 12 ptr word word word word
+TOOLHELP 68 StackTraceNext 4 ptr
+TOOLHELP 69 ClassFirst -1 stub
+TOOLHELP 70 ClassNext -1 stub
+TOOLHELP 71 SystemHeapInfo 4 ptr
+TOOLHELP 72 MemManInfo 4 ptr
+TOOLHELP 73 NotifyRegister 8 word segptr word
+TOOLHELP 74 NotifyUnregister 2 word
+TOOLHELP 75 InterruptRegister 6 word segptr
+TOOLHELP 76 InterruptUnRegister 2 word
+TOOLHELP 77 TerminateApp 4 word word
+TOOLHELP 78 MemoryRead 14 word long ptr long
+TOOLHELP 79 MemoryWrite 14 word long ptr long
+TOOLHELP 80 TimerCount 4 ptr
+TOOLHELP 81 TASKSETCSIP -1 stub
+TOOLHELP 82 TASKGETCSIP -1 stub
+TOOLHELP 83 TASKSWITCH -1 stub
+TOOLHELP 84 Local32Info 6 ptr word
+TOOLHELP 85 Local32First 6 ptr word
+TOOLHELP 86 Local32Next 4 ptr
+WIN87EM 1 __fpMath 0 -
+WIN87EM 3 __WinEm87Info 6 ptr word
+WIN87EM 4 __WinEm87Restore 6 ptr word
+WIN87EM 5 __WinEm87Save 6 ptr word

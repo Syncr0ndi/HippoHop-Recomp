@@ -50,7 +50,7 @@ int config_save(const Config *c, const char *path) {
             "; 0 = sharp pixels, 1 = smooth scaling\n"
             "smooth = %d\n"
             "[sound]\n"
-            "; sound effects volume in percent (0-200); music uses the Windows MIDI synth\n"
+            "; game sound volume in percent (0-200): music, voices and effects\n"
             "volume = %d\n",
             c->window_scale, c->fullscreen, c->smooth, c->volume);
     fclose(f);

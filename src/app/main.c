@@ -23,7 +23,7 @@
 #include <string.h>
 
 #define TITLE "Hippo Hop"
-#define HIPPO_VERSION "0.1.0"
+#define HIPPO_VERSION "0.1.1"
 
 extern void (*mm_wave_sink)(const uint8_t *data, uint32_t bytes, int rate, int channels, int bits);
 extern void (*mm_wave_flush)(void);

@@ -6,6 +6,7 @@
  * Every launch: setup.txt's files must exist with the listed sizes.
  * The player's image is only read. Command line: hippohop.exe --setup <disc.iso> */
 #include "setup.h"
+#include "launcher_win.h"
 #include "iso9660.h"
 #include "u8file.h"
 #include <SDL.h>
@@ -15,10 +16,11 @@
 #include <string.h>
 #ifdef _WIN32
 #include <windows.h>
-#include <commdlg.h>
 #endif
 
 #define TITLE "Hippo Hop"
+
+void (*setup_progress)(unsigned long long done, unsigned long long total, const char *name);
 
 static uint32_t crc32_of(const uint8_t *p, size_t n) {
     static uint32_t t[256];
@@ -84,7 +86,11 @@ int setup_from_iso(const char *iso_path, const char *dest, char *err, size_t err
     FILE *list = u8fopen(tmp, "w");
     if (!list) { iso_close(&iso); snprintf(err, errlen, "Can't write to %s.", dest); return 0; }
     fprintf(list, "# Hippo Hop game files, copied from the player's disc. name size crc32\n");
+    uint64_t total = 0, done = 0;
+    for (int k = 0; k < l.n; k++) total += l.e[k].size;
     for (int k = 0; k < l.n; k++) {
+        if (setup_progress) setup_progress(done, total, l.e[k].name);
+        done += l.e[k].size;
         char src[100];
         snprintf(src, sizeof src, "HIPPOHOP/%s", l.e[k].name);
         uint8_t *data = iso_read(&iso, src, &sz);
@@ -106,6 +112,7 @@ int setup_from_iso(const char *iso_path, const char *dest, char *err, size_t err
     }
     iso_close(&iso);
     if (fclose(list) || !u8rename(tmp, path)) { snprintf(err, errlen, "Can't write %s.", path); return 0; }
+    if (setup_progress) setup_progress(total, total, "");
     return 1;
 }
 
@@ -147,56 +154,9 @@ static int ask(SDL_MessageBoxFlags kind, const char *msg, const char *b_primary,
     return hit == 1;
 }
 
-static int browse_for_iso(char *out, size_t outlen) {
-#ifdef _WIN32
-    wchar_t file[1024] = L"";
-    OPENFILENAMEW ofn;
-    memset(&ofn, 0, sizeof ofn);
-    ofn.lStructSize = sizeof ofn;
-    ofn.lpstrFilter = L"CD image (*.iso)\0*.iso\0All files\0*.*\0";
-    ofn.lpstrFile = file;
-    ofn.nMaxFile = sizeof file / sizeof *file;
-    ofn.lpstrTitle = L"Select your Hippo Hop disc image (.iso)";
-    ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
-    if (!GetOpenFileNameW(&ofn)) return 0;
-    return WideCharToMultiByte(CP_UTF8, 0, file, -1, out, (int)outlen, NULL, NULL) > 0;
-#else
-    (void)out; (void)outlen;
-    return 0;
-#endif
-}
-
+/* first run (or damaged files): the setup window (launcher_win.c) */
 static int first_run_setup(const char *assets, const char *reason) {
-    char msg[2048];
-    if (reason)
-        snprintf(msg, sizeof msg,
-            "The game files in\n%s\ncan't be used (%s).\n\nSelect your disc image to set them up again.", assets, reason);
-    else
-        snprintf(msg, sizeof msg,
-            "Welcome!\n\n"
-            "To play, this game needs your own copy of the original CD:\n"
-            "    Timon & Pumbaa's Hippo Hop (Windows, 1996)\n"
-            "as a disc image (.iso). It is not included with the game.\n\n"
-            "Select the image and the game will copy the files it needs.\n"
-            "Your image is only read - it is not changed, moved or deleted.");
-    if (!ask(SDL_MESSAGEBOX_INFORMATION, msg, "Browse for the .iso...", "Quit")) return 0;
-    for (;;) {
-        char iso[1024];
-        if (!browse_for_iso(iso, sizeof iso)) {
-            if (!ask(SDL_MESSAGEBOX_INFORMATION, "No file selected.\n\nThe game can't start without the disc image.",
-                     "Browse again...", "Quit")) return 0;
-            continue;
-        }
-        char err[1024];
-        if (setup_from_iso(iso, assets, err, sizeof err)) {
-            snprintf(msg, sizeof msg, "Setup complete.\n\nThe game files were copied to:\n%s\n\n"
-                     "Your disc image was not changed. You can keep or delete it.", assets);
-            ask(SDL_MESSAGEBOX_INFORMATION, msg, "Play", NULL);
-            return 1;
-        }
-        snprintf(msg, sizeof msg, "This file can't be used:\n%s\n\n%s", iso, err);
-        if (!ask(SDL_MESSAGEBOX_ERROR, msg, "Browse again...", "Quit")) return 0;
-    }
+    return launcher_window(assets, reason);
 }
 
 int launcher_prepare(const char *base, int argc, char **argv, char *game_dir, size_t len) {

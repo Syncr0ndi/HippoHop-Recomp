@@ -75,7 +75,7 @@ Every checkpoint (screen digest and instruction count) must match.
 python tools/make_release.py <game folder> v0.1.0-beta
 ```
 
-Builds `dist/HippoHop/` and `dist/hippohop-<version>-windows-x64.zip`, and fails if any release
+Builds `dist/HippoHop-<version>/` and `dist/hippohop-<version>-windows-x64.zip`, and fails if any release
 file contains a byte sequence from the game's files or a personal path. Then test the zip like a
 downloader: unpack it into an empty folder and run it with `PATH` limited to `C:\Windows`.
 

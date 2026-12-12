@@ -49,7 +49,7 @@
 
 1. Download the latest release from the [**Releases**](../../releases) page and unzip it anywhere.
 2. Start **`hippohop.exe`** (keep `libtcc.dll` next to it).
-3. Click **Browse for the .iso…** and select your disc image.
+3. Click **Choose disc image…** and select your disc image.
 4. The game checks the image, copies its files to an `assets` folder next to `hippohop.exe`, and
    you're ready to play. Your image is only read &mdash; never changed, moved or deleted.
 

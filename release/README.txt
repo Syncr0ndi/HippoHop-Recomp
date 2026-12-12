@@ -1,4 +1,4 @@
-Hippo Hop (HippoHop-Recomp) 0.1.0 beta
+Hippo Hop (HippoHop-Recomp) 0.1.1 beta
 ==================================
 
 A native Windows port of Timon & Pumbaa's Hippo Hop (1996). No game files are included:
@@ -9,7 +9,7 @@ translated to C and compiled into native code in memory (about a third of a seco
 emulator is used. Keep libtcc.dll next to hippohop.exe: it is the C compiler that does this.
 
 First start
-  Run hippohop.exe, click "Browse for the .iso..." and pick your disc image.
+  Run hippohop.exe, click "Choose disc image..." and pick your disc image.
   The game copies the files it needs to the "assets" folder next to the exe.
   Your image is only read, never changed.
 

@@ -79,6 +79,28 @@ static void on_brk(X86 *c) {
     }
 }
 
+/* HIPPO_WAV=file.wav: record everything the game sends to waveOut (format of the first buffer) */
+extern void (*mm_wave_sink)(const uint8_t *data, uint32_t bytes, int rate, int channels, int bits);
+static FILE *wav_f;
+static uint32_t wav_bytes;
+static int wav_rate, wav_ch, wav_bits;
+static void wav_header(void) {
+    uint8_t h[44];
+    uint32_t v;
+    memcpy(h, "RIFF", 4); v = 36 + wav_bytes; memcpy(h + 4, &v, 4); memcpy(h + 8, "WAVEfmt ", 8);
+    v = 16; memcpy(h + 16, &v, 4);
+    uint16_t s = 1; memcpy(h + 20, &s, 2); s = (uint16_t)wav_ch; memcpy(h + 22, &s, 2);
+    v = (uint32_t)wav_rate; memcpy(h + 24, &v, 4); v = (uint32_t)(wav_rate * wav_ch * wav_bits / 8); memcpy(h + 28, &v, 4);
+    s = (uint16_t)(wav_ch * wav_bits / 8); memcpy(h + 32, &s, 2); s = (uint16_t)wav_bits; memcpy(h + 34, &s, 2);
+    memcpy(h + 36, "data", 4); memcpy(h + 40, &wav_bytes, 4);
+    fseek(wav_f, 0, SEEK_SET); fwrite(h, 1, 44, wav_f); fseek(wav_f, 0, SEEK_END);
+}
+static void wav_sink(const uint8_t *d, uint32_t n, int rate, int ch, int bits) {
+    if (!wav_rate) { wav_rate = rate; wav_ch = ch; wav_bits = bits; wav_header(); }
+    if (rate != wav_rate || ch != wav_ch || bits != wav_bits) return;
+    fwrite(d, 1, n, wav_f); wav_bytes += n; wav_header();
+}
+
 static void list_cb(void *ctx, const char *name, uint32_t size, int is_dir) {
     (void)ctx;
     printf("%-14s %10u %s\n", name, size, is_dir ? "<DIR>" : "");
@@ -120,6 +142,7 @@ int main(int argc, char **argv) {
     for (int i = 0; i < W.nmods; i++)
         printf("  %-9s %s hinst %04X%s\n", W.mods[i]->name, W.mods[i]->is_system ? "system" : W.mods[i]->file,
                W.mods[i]->hinst, W.mods[i]->is_dll ? "" : " (exe)");
+    if (getenv("HIPPO_WAV") && (wav_f = fopen(getenv("HIPPO_WAV"), "wb"))) mm_wave_sink = wav_sink;
     clock_t t0 = clock();
     lzw_dir = getenv("HIPPO_LZWDUMP");
     if (lzw_dir) {

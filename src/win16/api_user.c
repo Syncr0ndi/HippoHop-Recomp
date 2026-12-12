@@ -67,6 +67,7 @@ typedef struct { uint16_t hwnd, msg, wp; uint32_t lp, time; int16_t x, y; } Msg1
 static Msg16 queue[256];
 static int qhead, qtail;
 static int quit_posted; static uint16_t quit_code;
+static uint16_t cur_cursor;      /* defined with the cursor code below */
 static int mouse_x, mouse_y, mouse_buttons;
 static uint8_t keystate[256];
 static int cursor_count;
@@ -123,6 +124,12 @@ void user_input_mouse(int x, int y, int down, int up) {
     if (!w) { mouse_buttons = (mouse_buttons | down) & ~up; return; }
     int ox, oy, ww, hh; user_window_origin(target, &ox, &oy, &ww, &hh);
     uint32_t lp = ((uint32_t)(uint16_t)(y - oy) << 16) | (uint16_t)(x - ox);
+    /* WM_SETCURSOR (HTCLIENT, mouse message) before the mouse message, as Windows sends it;
+     * this runs inside PeekMessage, where Windows also sends it */
+    if (moved || down || up) {
+        uint16_t mm = down & 1 ? 0x201 : down & 2 ? 0x204 : up & 1 ? 0x202 : up & 2 ? 0x205 : 0x200;
+        send(target, 0x20, target, ((uint32_t)mm << 16) | 1);
+    }
     if (moved) win16_post_message(target, 0x200, (uint16_t)(mouse_buttons | (keystate[0x10] & 0x80 ? 4 : 0) | (keystate[0x11] & 0x80 ? 8 : 0)), lp);
     for (int b = 0; b < 2; b++) {
         int bit = 1 << b;
@@ -144,6 +151,13 @@ void user_input_key(int vk, int down, int scancode) {
 void user_input_char(int ch) {
     uint16_t target = focus_wnd ? focus_wnd : active_wnd;
     if (target) win16_post_message(target, 0x102, (uint16_t)ch, 1);
+}
+
+int user_quit_posted(void) { return quit_posted; }
+void user_request_close(void) {
+    uint16_t target = active_wnd;
+    if (!target) for (int i = 0; i < MAXWND; i++) if (wnds[i].used && !wnds[i].parent) { target = hwnd_of(&wnds[i]); break; }
+    if (target) win16_post_message(target, 0x10, 0, 0);   /* WM_CLOSE, as the window's close box would */
 }
 
 void user_present_if_due(void) {
@@ -571,7 +585,9 @@ static uint32_t def_window_proc(uint16_t h, uint16_t m, uint16_t wp, uint32_t lp
         return 1;
     }
     case 0x84: return 1;                                 /* WM_NCHITTEST: HTCLIENT */
-    case 0x20: return 0;                                 /* WM_SETCURSOR */
+    case 0x20:                                           /* WM_SETCURSOR: the class cursor in the client area */
+        if (w && (lp & 0xFFFF) == 1 && w->cls->cursor) cur_cursor = w->cls->cursor;
+        return 0;
     case 0x11: case 0x16: return 1;                      /* WM_QUERYENDSESSION */
     case 0x0112: if ((wp & 0xFFF0) == 0xF060) { send(h, 0x10, 0, 0); } return 0;   /* SC_CLOSE */
     }
@@ -677,11 +693,83 @@ static void ShowCursor(ApiCall *a) {
 }
 static uint16_t cur_cursor = 0x7F00;
 static void SetCursor(ApiCall *a) { uint16_t h = arg_w(a), o = cur_cursor; cur_cursor = h; ret_w(a, o); }
+
+/* Cursor images, decoded to ARGB for the host to draw over the frame. Handles 0x7000+ are the
+ * game's own cursor resources; 0x7Fxx are system cursors (all drawn as the arrow). */
+#define MAXCUR 32
+static UserCursor cursors[MAXCUR];
+static UserCursor arrow_cursor;
+
+static void build_arrow(void) {
+    static const char *art[] = {
+        "X", "XX", "X.X", "X..X", "X...X", "X....X", "X.....X", "X......X", "X.......X", "X........X",
+        "X.....XXXXX", "X..X..X", "X.X X..X", "XX  X..X", "X    X..X", "     X..X", "      X..X", "      X..X", "       XX" };
+    UserCursor *c = &arrow_cursor;
+    c->w = 32; c->h = 32; c->hx = 0; c->hy = 0;
+    for (int y = 0; y < 19; y++)
+        for (int x = 0; art[y][x]; x++)
+            if (art[y][x] == 'X') c->argb[y * 32 + x] = 0xFF000000u;
+            else if (art[y][x] == '.') c->argb[y * 32 + x] = 0xFFFFFFFFu;
+}
+
+/* Win16 cursor resource: hotspot (2 words), BITMAPINFOHEADER, 2 colours, XOR bits, AND bits */
+static int decode_cursor(const uint8_t *r, uint32_t len, UserCursor *c) {
+    if (len < 4 + 40 + 8) return -1;
+    int16_t hx, hy; memcpy(&hx, r, 2); memcpy(&hy, r + 2, 2);
+    const uint8_t *bi = r + 4;
+    int32_t w, h2; uint16_t bpp; uint32_t hs;
+    memcpy(&hs, bi, 4); memcpy(&w, bi + 4, 4); memcpy(&h2, bi + 8, 4); memcpy(&bpp, bi + 14, 2);
+    int h = h2 / 2;
+    if (hs != 40 || bpp != 1 || w <= 0 || w > 32 || h <= 0 || h > 32) return -1;
+    int stride = ((w + 31) / 32) * 4;
+    const uint8_t *xorb = bi + 40 + 8, *andb = xorb + stride * h;
+    if ((uint32_t)(andb + stride * h - r) > len) return -1;
+    memset(c, 0, sizeof *c);
+    c->w = 32; c->h = 32; c->hx = hx; c->hy = hy;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            int row = h - 1 - y;                    /* bottom-up DIB */
+            int xo = (xorb[row * stride + x / 8] >> (7 - x % 8)) & 1;
+            int an = (andb[row * stride + x / 8] >> (7 - x % 8)) & 1;
+            uint32_t v;
+            if (!an) v = xo ? 0xFFFFFFFFu : 0xFF000000u;  /* opaque white / black */
+            else v = xo ? 0xFF000000u : 0;              /* inverted (shown black) / transparent */
+            c->argb[y * 32 + x] = v;
+        }
+    return 0;
+}
+
+static uint16_t load_game_cursor(X86 *cpu, uint16_t hinst, uint32_t np) {
+    static int ncur;
+    NEMod *m = win16_module_by_handle(hinst);
+    const char *name = (np >> 16) ? (const char *)x86_farptr(cpu, np) : NULL;
+    uint16_t id = (uint16_t)np;
+    uint32_t len;
+    const uint8_t *g = ne_resource(m, 12, NULL, name ? 0 : id, name, &len);   /* RT_GROUP_CURSOR */
+    if (ncur >= MAXCUR) return 0x7F00;
+    UserCursor *c = &cursors[ncur];
+    if (g && len >= 6 + 14) {
+        uint16_t cnt, rid; memcpy(&cnt, g + 4, 2);
+        memcpy(&rid, g + 6 + 12, 2);                     /* first entry's resource id */
+        const uint8_t *r = cnt ? ne_resource(m, 1, NULL, rid, NULL, &len) : NULL;   /* RT_CURSOR */
+        if (!r || decode_cursor(r, len, c)) *c = arrow_cursor;
+    } else *c = arrow_cursor;
+    return (uint16_t)(0x7000 + ncur++);
+}
+
+const UserCursor *user_current_cursor(void) {
+    if (cursor_count < 0 || !cur_cursor) return NULL;
+    if (!arrow_cursor.w) build_arrow();
+    if (cur_cursor >= 0x7000 && cur_cursor < 0x7000 + MAXCUR && cursors[cur_cursor - 0x7000].w)
+        return &cursors[cur_cursor - 0x7000];
+    return &arrow_cursor;
+}
+
 static void LoadCursor(ApiCall *a) {
     uint16_t hinst = arg_w(a); uint32_t np = arg_l(a);
     if (!hinst) { ret_w(a, (uint16_t)(0x7F00 + (np & 0xFF))); return; }   /* system cursors */
-    static uint16_t next = 0x7000;
-    ret_w(a, next++);
+    if (!arrow_cursor.w) build_arrow();
+    ret_w(a, load_game_cursor(C, hinst, np));
 }
 static void LoadIcon(ApiCall *a) { arg_w(a); arg_l(a); static uint16_t next = 0x7800; ret_w(a, next++); }
 static void DestroyCursor(ApiCall *a) { arg_w(a); ret_w(a, 1); }

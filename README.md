@@ -34,8 +34,25 @@ Details: [docs/PLATFORM.md](docs/PLATFORM.md) · Progress: [docs/ROADMAP.md](doc
 | Module loader, memory model, CPU runtime (interpreter) | done: all DLLs initialise, the game runs |
 | Windows 3.1 API layer (KERNEL, USER, GDI, MMSYSTEM) | in progress: intro and first level render correctly in the headless test |
 | Recompiler (16-bit x86 → C) | next |
-| Game window, input, sound effects | planned |
-| Launcher (pick your `.iso`) and release | planned |
+| Game window (SDL2), keyboard/mouse, cursor, sound | done: playable test build |
+| Launcher (pick your `.iso`) | done: first-run setup copies the game files from your image |
+| Release | planned |
+
+## Playing (test build)
+
+Run `hippohop.exe`. On first start it asks for your disc image (`.iso`) and copies the game's
+files to `assets\hippohop` next to the exe (or: `hippohop.exe --setup <disc.iso>`).
+Controls are the original game's (arrow keys, X/Space, Z, Esc for the options banner);
+Alt+Enter toggles fullscreen. Settings live in `hippohop.ini`.
+
+## Building
+
+LLVM-MinGW (clang), CMake and Ninja; SDL2 is downloaded and linked statically.
+
+```
+cmake -S . -B out -G Ninja
+cmake --build out          # out/hippohop.exe, out/hippo_boot_test.exe, out/hippo_alu_test.exe
+```
 
 ## Building the tools
 

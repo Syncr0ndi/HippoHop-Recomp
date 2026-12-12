@@ -7,13 +7,31 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# Privacy: never embed the build machine's folders in binaries.
+# Privacy: never embed the build machine's folders in binaries (SDL included).
 if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
   add_compile_options("-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=" "-ffile-prefix-map=${CMAKE_SOURCE_DIR}=."
-                      -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers)
+                      "-ffile-prefix-map=${CMAKE_BINARY_DIR}/=" "-ffile-prefix-map=${CMAKE_BINARY_DIR}=.")
 endif()
 if(MINGW)
   add_link_options(-static)
+endif()
+
+# SDL2, fetched and built statically (window, input, audio)
+option(HIPPO_BUILD_APP "Build the SDL2 game executable" ON)
+if(HIPPO_BUILD_APP)
+  include(FetchContent)
+  set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+  set(SDL_STATIC ON CACHE BOOL "" FORCE)
+  set(SDL_TEST OFF CACHE BOOL "" FORCE)
+  set(SDL2_DISABLE_INSTALL ON CACHE BOOL "" FORCE)
+  FetchContent_Declare(SDL2
+    URL https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+    URL_HASH SHA256=24b574f71c87a763f50704bbb630cbe38298d544a1f890f099a4696b1d6beba4)
+  FetchContent_MakeAvailable(SDL2)
+endif()
+
+if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
+  add_compile_options(-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers)
 endif()
 
 # CPU runtime (no game code)
@@ -36,3 +54,16 @@ target_link_libraries(hippo_boot_test PRIVATE hippo_win16)
 # check the CPU helpers against the host processor
 add_executable(hippo_alu_test src/test/alu_test.c)
 target_link_libraries(hippo_alu_test PRIVATE hippo_x86)
+
+# The game. Contains no game code: on first run it copies the game's files from the player's
+# own disc image to assets/hippohop next to the exe.
+if(HIPPO_BUILD_APP)
+  add_executable(hippohop WIN32 src/app/main.c src/app/config.c src/app/setup.c)
+  target_link_libraries(hippohop PRIVATE hippo_win16 SDL2::SDL2-static)
+  if(WIN32)
+    target_link_libraries(hippohop PRIVATE comdlg32)
+  endif()
+  if(MINGW)
+    target_link_options(hippohop PRIVATE -s)
+  endif()
+endif()

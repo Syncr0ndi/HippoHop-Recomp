@@ -21,6 +21,7 @@ void dos_file_close(int h);
 FILE *dos_file(int h);
 
 void (*mm_wave_sink)(const uint8_t *data, uint32_t bytes, int rate, int channels, int bits);
+void (*mm_wave_flush)(void);     /* waveOutReset: drop queued host audio */
 
 /* ---------------------------------------------------------------- timers */
 typedef struct { int used; uint16_t id; uint32_t fn, user; uint32_t delay, next; int periodic; } MMTimer;
@@ -151,7 +152,7 @@ static void wave_complete(int n) {
         wave_notify(WOM_DONE, hp);
     }
 }
-static void WaveOutReset(ApiCall *a) { arg_w(a); wav.play_end = 0; wave_complete(wav.qn); ret_w(a, 0); }
+static void WaveOutReset(ApiCall *a) { arg_w(a); wav.play_end = 0; if (mm_wave_flush) mm_wave_flush(); wave_complete(wav.qn); ret_w(a, 0); }
 static void WaveOutPause(ApiCall *a) { arg_w(a); wav.paused = 1; ret_w(a, 0); }
 static void WaveOutRestart(ApiCall *a) { arg_w(a); wav.paused = 0; ret_w(a, 0); }
 static void WaveOutGetVolume(ApiCall *a) {

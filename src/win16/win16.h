@@ -132,6 +132,12 @@ void user_input_mouse(int x, int y, int buttons_down, int buttons_up);   /* scre
 void user_input_key(int vk, int down, int scancode);
 void user_input_char(int ch);
 void user_present_if_due(void);
+/* current mouse cursor image (32x32 ARGB, alpha 0 = transparent), NULL when hidden */
+typedef struct { int w, h, hx, hy; uint32_t argb[32 * 32]; } UserCursor;
+const UserCursor *user_current_cursor(void);
+/* the game asked to quit / the program has ended (set when PostQuitMessage runs) */
+int user_quit_posted(void);
+void user_request_close(void);      /* post WM_CLOSE to the game's main window */
 
 void win16_init(X86 *c, const char *game_dir);
 void win16_thunk(X86 *c);

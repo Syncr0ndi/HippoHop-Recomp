@@ -145,14 +145,8 @@ static void handle(const SDL_Event *e) {
         if (k == SDLK_LALT || k == SDLK_RALT) alt_down = down;
         if (k == SDLK_RETURN && alt_down) { if (down && !e->key.repeat) toggle_fullscreen(); break; }
         int vk = vk_of(k, e->key.keysym.scancode);
+        /* WM_CHAR comes from the game's own TranslateMessage call, as on Windows */
         if (vk) user_input_key(vk, down, pc_scancode(e->key.keysym.scancode));
-        /* WM_CHAR for keys without text input events */
-        if (down && (vk == 0x0D || vk == 0x1B || vk == 0x08 || vk == 0x09)) user_input_char(vk);
-        break;
-    }
-    case SDL_TEXTINPUT: {
-        unsigned char ch = (unsigned char)e->text.text[0];
-        if (ch >= 0x20 && ch < 0x80) user_input_char(ch);
         break;
     }
     }
@@ -306,7 +300,7 @@ int main(int argc, char **argv) {
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
     tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, SCREEN_W, SCREEN_H);
     SDL_ShowCursor(SDL_DISABLE);     /* the game's cursor is drawn into the frame */
-    SDL_StartTextInput();
+    SDL_StopTextInput();             /* no IME/text events: characters come from TranslateMessage */
     SDL_RenderClear(ren); SDL_RenderPresent(ren);
 
     SDL_AudioSpec want = { 0 }, have;

@@ -13,6 +13,7 @@
 #define C (a->c)
 
 unsigned host_time_ms(void);
+int host_key_char(int vk, int scancode, const unsigned char *keystate);
 int host_text(const unsigned char *lf, const char *text, int len, unsigned fmt, int rect[4], unsigned char **mask);
 void host_add_font(const char *path);
 
@@ -150,6 +151,7 @@ void user_input_key(int vk, int down, int scancode) {
 }
 void user_input_char(int ch) {
     uint16_t target = focus_wnd ? focus_wnd : active_wnd;
+    if (W.trace_api) fprintf(stderr, "[user] WM_CHAR %02X '%c'\n", ch, ch >= 0x20 && ch < 0x7F ? ch : '?');
     if (target) win16_post_message(target, 0x102, (uint16_t)ch, 1);
 }
 
@@ -659,13 +661,10 @@ static void TranslateMessage(ApiCall *a) {
     uint8_t *mp = arg_p(a);
     uint16_t msg = (uint16_t)(mp[2] | (mp[3] << 8)), vk = (uint16_t)(mp[4] | (mp[5] << 8));
     if (msg == 0x100) {
-        int ch = 0;
-        int shift = (keystate[0x10] & 0x80) != 0;
-        if (vk >= 'A' && vk <= 'Z') ch = shift ? vk : vk + 32;
-        else if (vk >= '0' && vk <= '9' && !shift) ch = vk;
-        else if (vk == 0x20 || vk == 0x0D || vk == 0x1B || vk == 0x08) ch = vk;
-        if (ch) user_input_char(ch);
-        ret_w(a, ch != 0); return;
+        /* the character for this key in the player's keyboard layout (Shift, Caps Lock) */
+        int ch = host_key_char(vk, mp[8], keystate);
+        if (ch > 0 && ch < 0x100) user_input_char(ch);
+        ret_w(a, ch > 0); return;
     }
     ret_w(a, 0);
 }

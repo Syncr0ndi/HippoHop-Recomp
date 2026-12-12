@@ -18,6 +18,20 @@ int host_ini_write(const char *app, const char *key, const char *val, const char
 }
 unsigned host_ticks(void) { return GetTickCount(); }
 
+/* character for a key press in the player's keyboard layout; keystate is Windows-style
+ * (0x80 = down, 1 = toggled). Returns 0 when the key makes no character. */
+int host_key_char(int vk, int scancode, const unsigned char *keystate) {
+    BYTE ks[256];
+    memcpy(ks, keystate, 256);
+    ks[VK_SHIFT] |= ks[0x10] & 0x80; ks[VK_CONTROL] |= ks[0x11] & 0x80;
+    if (ks[0x10] & 0x80) ks[VK_LSHIFT] |= 0x80;
+    if (ks[0x11] & 0x80) ks[VK_LCONTROL] |= 0x80;
+    WORD out[2] = { 0, 0 };
+    UINT sc = scancode ? (UINT)scancode : MapVirtualKeyA((UINT)vk, MAPVK_VK_TO_VSC);
+    int n = ToAscii((UINT)vk, sc, ks, out, 0);
+    return n == 1 ? (out[0] & 0xFF) : 0;
+}
+
 /* ---------------------------------------------------------------- native MIDI (winmm) */
 #include <mmsystem.h>
 static HMIDIOUT host_midi;

@@ -20,7 +20,7 @@ Controls (from the original game)
   Z                     move / jump farther
   Esc                   options banner (rules, new game, save, load, exit)
   F11                   the game's "boss key"
-  Keypad + / - / *      volume (Shift = effects, Ctrl = music), mute
+  Sound volume          "volume" in hippohop.ini
 
   Alt+Enter             fullscreen on/off (added by the port)
 

@@ -1,7 +1,7 @@
 """Build the release folder and zip, and check it ships nothing it shouldn't.
 
 Usage: python tools/make_release.py <game folder for the scan> [version]
-  -> dist/HippoHop/ and dist/HippoHop-<version>.zip
+  -> dist/HippoHop/ and dist/hippohop-<version>-windows-x64.zip
 
 Checks (the release fails if any is found):
   * game bytes: 24-byte high-variety windows from every file of the player's game folder must not
@@ -93,7 +93,7 @@ def main():
     if bad:
         raise SystemExit(1)
 
-    zpath = os.path.join(ROOT, "dist", f"HippoHop-{version}.zip")
+    zpath = os.path.join(ROOT, "dist", f"hippohop-{version}-windows-x64.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for _, dst in FILES:
             z.write(os.path.join(dist, dst), f"HippoHop/{dst}")

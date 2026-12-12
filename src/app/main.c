@@ -23,6 +23,7 @@
 #include <string.h>
 
 #define TITLE "Hippo Hop"
+#define HIPPO_VERSION "0.1.0"
 
 extern void (*mm_wave_sink)(const uint8_t *data, uint32_t bytes, int rate, int channels, int bits);
 extern void (*mm_wave_flush)(void);
@@ -256,7 +257,7 @@ static void wave_flush(void) {
 static char crash_path[1100];
 static void on_fatal(const char *report) {
     FILE *f = u8fopen(crash_path, "w");
-    if (f) { fprintf(f, "Hippo Hop - crash report\n\n%s\n", report); fclose(f); }
+    if (f) { fprintf(f, "Hippo Hop " HIPPO_VERSION " - crash report\n\n%s\n", report); fclose(f); }
     char msg[1600];
     snprintf(msg, sizeof msg,
              "The game ran into a problem it can't recover from and has to close.\n\n"

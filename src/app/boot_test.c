@@ -121,8 +121,20 @@ extern unsigned host_time_ms(void);
 static const char *input_script;
 static unsigned input_t0;
 static unsigned input_next;      /* time of the next event (parsed once) */
+/* HIPPO_STOP_MS=n: stop after n ms of game time; HIPPO_CHECK_MS=n: print a checkpoint (screen
+ * digest, instruction count) every n ms of game time, even when the picture doesn't change */
+static unsigned stop_ms, check_ms, next_check;
 static void pump(void) {
     unsigned now = host_time_ms() - input_t0;
+    if (check_ms && now >= next_check) {
+        uint32_t h = 2166136261u;
+        for (int i = 0; i < SCREEN_W * SCREEN_H; i++) h = (h ^ g_screen.px[i]) * 16777619u;
+        for (int i = 0; i < 256; i++) h = (h ^ g_syspal[i]) * 16777619u;
+        printf("t %7u screen %08X frames %u insns %llu interp %llu\n", next_check, h, g_frames,
+               (unsigned long long)cpu->insns, (unsigned long long)cpu->interp_insns);
+        next_check += check_ms;
+    }
+    if (stop_ms && now >= stop_ms) cpu->stop = 1;
     if (now < input_next) return;
     while (input_script && *input_script) {
         unsigned ms; int x = 0, y = 0, used = 0, extra = 0; char cmd[16];
@@ -170,7 +182,10 @@ int main(int argc, char **argv) {
     if (shots_dir) u8mkdir(shots_dir);
     user_host.present = present;
     input_script = getenv("HIPPO_INPUT");
-    if (input_script) { user_host.pump = pump; input_t0 = host_time_ms(); }
+    if (getenv("HIPPO_STOP_MS")) stop_ms = (unsigned)atoi(getenv("HIPPO_STOP_MS"));
+    if (getenv("HIPPO_CHECK_MS")) check_ms = next_check = (unsigned)atoi(getenv("HIPPO_CHECK_MS"));
+    setvbuf(stdout, NULL, _IONBF, 0);      /* checkpoints survive a killed run */
+    user_host.pump = pump; input_t0 = host_time_ms();
     char wdir[600];
     snprintf(wdir, sizeof wdir, "%s/windows", argv[1]);
     u8mkdir(wdir);

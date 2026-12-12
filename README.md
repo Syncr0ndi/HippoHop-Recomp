@@ -1,6 +1,6 @@
 # HippoHop-Recomp
 
-**Work in progress.** A native Windows port of the 1996 Windows 3.1 game *Timon & Pumbaa's
+**Beta (v0.1.0).** A native Windows port of the 1996 Windows 3.1 game *Timon & Pumbaa's
 Hot Shots Hippo Hop* (7th Level / Disney Interactive), made by statically recompiling the
 original 16-bit program to C. No emulator, no game files included.
 
@@ -34,13 +34,15 @@ Details: [docs/PLATFORM.md](docs/PLATFORM.md) · Recompiler: [docs/RECOMP.md](do
 | Module loader, memory model, CPU runtime (interpreter) | done: all DLLs initialise, the game runs |
 | Windows 3.1 API layer (KERNEL, USER, GDI, MMSYSTEM) | done for everything the game uses so far |
 | Recompiler (16-bit x86 → C) | done: the game runs as native code compiled at start; identical to the interpreter frame for frame ([RECOMP.md](docs/RECOMP.md)) |
-| Game window (SDL2), keyboard/mouse, cursor, sound | done: playable test build |
+| Game window (SDL2), keyboard/mouse, cursor, sound | done |
 | Launcher (pick your `.iso`) | done: first-run setup copies the game files from your image |
-| Release | planned |
+| Release | v0.1.0 beta: played through level 5 with every menu, save/load, high scores and two players working |
+| Play-through to the end | next |
 
-## Playing (test build)
+## Playing
 
-Run `hippohop.exe`. On first start it asks for your disc image (`.iso`) and copies the game's
+Download the zip from [Releases](https://github.com/Syncr0ndi/HippoHop-Recomp/releases), unpack it
+anywhere and run `hippohop.exe` (keep `libtcc.dll` next to it). On first start it asks for your disc image (`.iso`) and copies the game's
 files to `assets\hippohop` next to the exe (or: `hippohop.exe --setup <disc.iso>`).
 Controls are the original game's (arrow keys, X/Space, Z, Esc for the options banner);
 Alt+Enter toggles fullscreen. Settings live in `hippohop.ini`.

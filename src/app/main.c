@@ -23,7 +23,7 @@
 #include <string.h>
 
 #define TITLE "Hippo Hop"
-#define HIPPO_VERSION "0.1.1"
+#define HIPPO_VERSION "0.1.2"
 
 extern void (*mm_wave_sink)(const uint8_t *data, uint32_t bytes, int rate, int channels, int bits);
 extern void (*mm_wave_flush)(void);
@@ -253,6 +253,72 @@ static void wave_flush(void) {
     if (astream) SDL_AudioStreamClear(astream);
 }
 
+/* ---------------------------------------------------------------- window icon */
+/* HIPPO_ICON_DUMP=file.png (testing): read the big icon back from the window through Windows */
+#include <SDL_syswm.h>
+#include <windows.h>
+static void dump_window_icon(const char *path) {
+    SDL_SysWMinfo wi; SDL_VERSION(&wi.version);
+    if (!SDL_GetWindowWMInfo(win, &wi)) return;
+    HICON ic = (HICON)SendMessageW(wi.info.win.window, WM_GETICON, ICON_BIG, 0);
+    ICONINFO ii;
+    if (!ic || !GetIconInfo(ic, &ii)) { fprintf(stderr, "[icon] window has no icon\n"); return; }
+    BITMAP bm; GetObject(ii.hbmColor, sizeof bm, &bm);
+    BITMAPINFO bi; memset(&bi, 0, sizeof bi);
+    bi.bmiHeader.biSize = sizeof bi.bmiHeader; bi.bmiHeader.biWidth = bm.bmWidth; bi.bmiHeader.biHeight = -bm.bmHeight;
+    bi.bmiHeader.biPlanes = 1; bi.bmiHeader.biBitCount = 32;
+    uint32_t *px = calloc((size_t)bm.bmWidth * bm.bmHeight, 4);
+    HDC dc = GetDC(NULL);
+    GetDIBits(dc, ii.hbmColor, 0, (UINT)bm.bmHeight, px, &bi, DIB_RGB_COLORS);
+    ReleaseDC(NULL, dc);
+    png_write_argb(path, px, bm.bmWidth, bm.bmHeight, 1);
+    fprintf(stderr, "[icon] window icon %dx%d saved\n", (int)bm.bmWidth, (int)bm.bmHeight);
+    free(px); DeleteObject(ii.hbmColor); DeleteObject(ii.hbmMask);
+}
+/* The window and taskbar show the game's own icon, read from the player's copy (the program's
+ * icon group 1000; Win16 icon resources are DIBs with an AND mask, 1/4/8 bits per pixel). */
+static void set_game_icon(NEMod *m) {
+    uint32_t len;
+    const uint8_t *g = ne_resource(m, 14, NULL, 1000, NULL, &len);       /* RT_GROUP_ICON */
+    if (!g || len < 6 + 14) return;
+    uint16_t cnt = (uint16_t)(g[4] | (g[5] << 8));
+    int best = -1, best_score = -1;
+    for (int i = 0; i < cnt && 6 + 14 * (i + 1) <= (int)len; i++) {
+        const uint8_t *e = g + 6 + 14 * i;
+        int w = e[0] ? e[0] : 256, bpp = e[6] | (e[7] << 8);
+        if (w * 16 + bpp > best_score) { best_score = w * 16 + bpp; best = i; }
+    }
+    if (best < 0) return;
+    const uint8_t *e = g + 6 + 14 * best;
+    uint16_t id = (uint16_t)(e[12] | (e[13] << 8));
+    const uint8_t *r = ne_resource(m, 3, NULL, id, NULL, &len);         /* RT_ICON */
+    if (!r || len < 40) return;
+    uint32_t hs; int32_t w, h2; uint16_t bpp;
+    memcpy(&hs, r, 4); memcpy(&w, r + 4, 4); memcpy(&h2, r + 8, 4); memcpy(&bpp, r + 14, 2);
+    int h = h2 / 2;
+    if (hs != 40 || w <= 0 || w > 256 || h <= 0 || h > 256 || (bpp != 1 && bpp != 4 && bpp != 8)) return;
+    int ncol = 1 << bpp, stride = ((w * bpp + 31) / 32) * 4, astride = ((w + 31) / 32) * 4;
+    const uint8_t *pal = r + 40, *xorb = pal + 4 * ncol, *andb = xorb + stride * h;
+    if ((uint32_t)(andb + astride * h - r) > len) return;
+    SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
+    if (!s) return;
+    for (int y = 0; y < h; y++) {
+        int row = h - 1 - y;                                             /* bottom-up */
+        uint32_t *out = (uint32_t *)((uint8_t *)s->pixels + y * s->pitch);
+        for (int x = 0; x < w; x++) {
+            int v = bpp == 8 ? xorb[row * stride + x]
+                  : bpp == 4 ? (xorb[row * stride + x / 2] >> (x & 1 ? 0 : 4)) & 15
+                  : (xorb[row * stride + x / 8] >> (7 - x % 8)) & 1;
+            int transparent = (andb[row * astride + x / 8] >> (7 - x % 8)) & 1;
+            const uint8_t *c = pal + 4 * v;
+            out[x] = transparent ? 0 : 0xFF000000u | ((uint32_t)c[2] << 16) | ((uint32_t)c[1] << 8) | c[0];
+        }
+    }
+    SDL_SetWindowIcon(win, s);
+    SDL_FreeSurface(s);
+    if (getenv("HIPPO_ICON_DUMP")) dump_window_icon(getenv("HIPPO_ICON_DUMP"));
+}
+
 /* ---------------------------------------------------------------- crash report */
 static char crash_path[1100];
 static void on_fatal(const char *report) {
@@ -335,6 +401,7 @@ int main(int argc, char **argv) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, TITLE, msg, win);
         return 1;
     }
+    set_game_icon(exe);
     {   /* translate the game's code to C and compile it (TinyCC, ~0.3 s) */
         char err[4096];
         if (!recomp_prepare(c, err, sizeof err)) {

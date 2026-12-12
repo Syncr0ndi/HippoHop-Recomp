@@ -1,4 +1,4 @@
-Hippo Hop (HippoHop-Recomp) 0.1.1 beta
+Hippo Hop (HippoHop-Recomp) 0.1.2 beta
 ==================================
 
 A native Windows port of Timon & Pumbaa's Hippo Hop (1996). No game files are included:

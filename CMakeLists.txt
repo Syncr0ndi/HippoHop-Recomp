@@ -98,7 +98,8 @@ target_link_libraries(hippo_alu_test PRIVATE hippo_x86)
 # The game. Contains no game code: on first run it copies the game's files from the player's
 # own disc image to assets/hippohop next to the exe.
 if(HIPPO_BUILD_APP)
-  add_executable(hippohop WIN32 src/app/main.c src/app/config.c src/app/setup.c src/app/launcher_win.c)
+  enable_language(RC)
+  add_executable(hippohop WIN32 src/app/main.c src/app/config.c src/app/setup.c src/app/launcher_win.c res/hippohop.rc)
   target_link_libraries(hippohop PRIVATE hippo_win16 hippo_recomp SDL2::SDL2-static)
   if(WIN32)
     target_link_libraries(hippohop PRIVATE comdlg32 dwmapi)

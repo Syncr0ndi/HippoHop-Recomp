@@ -16,7 +16,9 @@ unsigned host_ini_str(const char *app, const char *key, const char *def, char *b
 int host_ini_write(const char *app, const char *key, const char *val, const char *file) {
     return WritePrivateProfileStringA(app, key, val, file);
 }
-unsigned host_ticks(void) { return GetTickCount(); }
+/* deterministic tests: every clock the game can read comes from this (NULL = real time) */
+unsigned (*host_virtual_clock)(void);
+unsigned host_ticks(void) { return host_virtual_clock ? host_virtual_clock() : GetTickCount(); }
 
 /* character for a key press in the player's keyboard layout; keystate is Windows-style
  * (0x80 = down, 1 = toggled). Returns 0 when the key makes no character. */
@@ -43,7 +45,7 @@ int host_midi_open(void) {
 void host_midi_short(unsigned msg) { if (host_midi) midiOutShortMsg(host_midi, msg); }
 void host_midi_reset(void) { if (host_midi) midiOutReset(host_midi); }
 void host_midi_close(void) { if (host_midi) { midiOutReset(host_midi); midiOutClose(host_midi); host_midi = 0; } }
-unsigned host_time_ms(void) { return timeGetTime(); }
+unsigned host_time_ms(void) { return host_virtual_clock ? host_virtual_clock() : timeGetTime(); }
 
 /* ---------------------------------------------------------------- text (Win32 GDI renders, we blit) */
 static HFONT make_font(const unsigned char *lf) {

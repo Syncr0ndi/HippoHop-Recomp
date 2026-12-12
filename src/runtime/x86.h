@@ -65,6 +65,12 @@ struct X86 {
     int stop;                       /* set by the host to unwind x86_run */
     uint32_t brk[4]; int nbrk;      /* debugging: CS:IP breakpoints (cs << 16 | ip) */
     void (*on_brk)(X86 *c);
+    /* recompiled code: per selector index, an array (limit + 1 entries) of the C function that can
+     * be entered at each offset (NULL = not an entry). NULL table = interpreter only. */
+    x86_fn **code_tab;
+    int xfer;                       /* set by an instruction that transferred control */
+    int tail_depth;                 /* nested cross-function jumps in recompiled code (TinyCC) */
+    uint64_t interp_insns;          /* instructions run by the interpreter (not recompiled code) */
 };
 
 /* 8-bit register index (AL CL DL BL AH CH DH BH) */
@@ -103,14 +109,19 @@ static inline uint32_t rd32(X86 *c, int s, uint32_t o) {
 extern uint32_t x86_watch_len;
 void x86_watch_setup(void);
 void x86_watch_check(X86 *c, uint32_t lin, uint32_t n);
+#ifdef X86_GENERATED
+#define X86_WATCH(c, a, n) ((void)0)        /* generated code imports no host data */
+#else
+#define X86_WATCH(c, a, n) do { if (x86_watch_len) x86_watch_check(c, a, n); } while (0)
+#endif
 static inline void wr8(X86 *c, int s, uint32_t o, uint8_t v) {
     uint32_t a = x86_lin(c, s, o);
-    if (x86_watch_len) x86_watch_check(c, a, 1);
+    X86_WATCH(c, a, 1);
     c->mem[a] = v;
 }
 static inline void wr16(X86 *c, int s, uint32_t o, uint16_t v) {
     uint32_t a = x86_lin(c, s, o);
-    if (x86_watch_len) x86_watch_check(c, a, 2);
+    X86_WATCH(c, a, 2);
     c->mem[a] = (uint8_t)v; c->mem[(a + 1) & X86_MEM_MASK] = (uint8_t)(v >> 8);
 }
 static inline void wr32(X86 *c, int s, uint32_t o, uint32_t v) { wr16(c, s, o, (uint16_t)v); wr16(c, s, o + 2, (uint16_t)(v >> 16)); }
@@ -229,6 +240,24 @@ void x87_exec(X86 *c, uint8_t op, uint8_t modrm, int memseg, uint32_t ea);
 
 /* ---------------------------------------------------------------- control */
 void x86_run(X86 *c);                       /* run until c->stop */
+/* Sync points: after an instruction that transfers control to game code (taken jump, call,
+ * return, far transfer), both the interpreter and recompiled code run this check. Keeping them at
+ * the same instructions makes the two produce identical results in deterministic tests. */
+#define X86_SYNC_CYCLES 20000
+static inline int x86_sync_check(X86 *c) {   /* returns 1 if the caller must stop running */
+    if (c->cycles <= 0) {
+        c->cycles += X86_SYNC_CYCLES;
+        if (c->sync) c->sync(c);
+        return c->stop;
+    }
+    return 0;
+}
+/* the recompiled function that can be entered at CS:IP, or NULL */
+static inline x86_fn x86_entry(X86 *c) {
+    x86_fn *t = c->code_tab ? c->code_tab[c->sreg[1] >> 3] : 0;
+    return t && c->ip <= c->ldt[c->sreg[1] >> 3].limit ? t[c->ip] : 0;
+}
+int x86_step(X86 *c);                       /* interpret one instruction; 1 = reached a thunk */
 void x86_interpret(X86 *c);                 /* interpret from CS:IP until a stop/thunk event */
 void x86_far_jump(X86 *c, uint16_t sel, uint16_t ip);
 void x86_note_transfer(X86 *c);             /* remember CS:IP for crash reports */
@@ -238,5 +267,7 @@ void x86_call_far(X86 *c, uint16_t sel, uint16_t ip);
 void x86_retf(X86 *c, unsigned argbytes);   /* used by thunk handlers */
 void x86_fatal(X86 *c, const char *fmt, ...);
 void x86_trace_dump(X86 *c, char *buf, int size);
+void x86_interp_profile_dump(void);        /* HIPPO_INTERP_PROFILE report */
+int x86_interp_profile_entry(int i, uint32_t *at, uint64_t *insns);   /* i < 4096 */
 extern void (*x86_fatal_hook)(const char *report);
 extern uint16_t x86_return_sel;             /* thunk selector used as host return address */

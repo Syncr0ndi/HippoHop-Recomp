@@ -336,6 +336,8 @@ static void run_until(X86 *c, uint16_t token) {
             c->thunk(c);
             continue;
         }
+        x86_fn f = x86_entry(c);
+        if (f) { c->tail_depth = 0; f(c); continue; }
         x86_interpret(c);
     }
 }

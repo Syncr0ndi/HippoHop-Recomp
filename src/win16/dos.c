@@ -1,5 +1,6 @@
 /* DOS (INT 21h / DOS3Call) and DPMI (INT 31h) services on top of host files. */
 #include "win16.h"
+extern unsigned (*host_virtual_clock)(void);
 #include "u8file.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -106,10 +107,13 @@ void win16_dos(X86 *c) {
     case 0x2F: x86_load_seg(c, X86_ES, (uint16_t)(dta >> 16)); BX_ = (uint16_t)dta; ok(c); return;
     case 0x25: ok(c); return;                                            /* set vector: ignore */
     case 0x35: x86_load_seg(c, X86_ES, 0); BX_ = 0; ok(c); return;
-    case 0x2A: { time_t t = time(NULL); struct tm *tm = localtime(&t);
+    case 0x2A: if (host_virtual_clock) { CX_ = 1996; DX_ = 0x0B01; c->r[X86_AX].b.l = 5; ok(c); return; } else {
+        time_t t = time(NULL); struct tm *tm = localtime(&t);
         CX_ = (uint16_t)(tm->tm_year + 1900); DX_ = (uint16_t)(((tm->tm_mon + 1) << 8) | tm->tm_mday);
         c->r[X86_AX].b.l = (uint8_t)tm->tm_wday; ok(c); return; }
-    case 0x2C: { SYSTEMTIME st; GetLocalTime(&st);
+    case 0x2C: if (host_virtual_clock) { unsigned ms = host_virtual_clock(), s = ms / 1000;
+        CX_ = (uint16_t)((((12 + s / 3600) % 24) << 8) | (s / 60 % 60)); DX_ = (uint16_t)(((s % 60) << 8) | (ms % 1000 / 10)); ok(c); return; } else {
+        SYSTEMTIME st; GetLocalTime(&st);
         CX_ = (uint16_t)((st.wHour << 8) | st.wMinute); DX_ = (uint16_t)((st.wSecond << 8) | (st.wMilliseconds / 10)); ok(c); return; }
     case 0x30: AX_ = 0x0005 | (0x00 << 8); AX_ = 0x0005; BX_ = 0; CX_ = 0; ok(c); return;   /* DOS 5.0 */
     case 0x33: c->r[X86_DX].b.l = 0; ok(c); return;

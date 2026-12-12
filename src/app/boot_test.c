@@ -9,6 +9,7 @@
 #include "gdi.h"
 #include "iso9660.h"
 #include "png_write.h"
+#include "recomp.h"
 #include "u8file.h"
 #include "win16.h"
 #include "x86.h"
@@ -30,6 +31,9 @@ static void present(void) {
     for (int i = 0; i < SCREEN_W * SCREEN_H; i++) h = (h ^ g_screen.px[i]) * 16777619u;
     for (int i = 0; i < 256; i++) h = (h ^ g_syspal[i]) * 16777619u;
     frame_digest = h;
+    if (getenv("HIPPO_DIGESTS") && g_frames % 25 == 0)
+        printf("frame %5u digest %08X insns %llu interp %llu\n", g_frames, h, (unsigned long long)cpu->insns,
+               (unsigned long long)cpu->interp_insns);
     if (max_frames && g_frames + 1 >= max_frames) cpu->stop = 1;
     if (shots_dir && (shot_n++ % (unsigned)shot_every) == 0) {
         static uint32_t argb[SCREEN_W * SCREEN_H];
@@ -106,6 +110,38 @@ static void list_cb(void *ctx, const char *name, uint32_t size, int is_dir) {
     printf("%-14s %10u %s\n", name, size, is_dir ? "<DIR>" : "");
 }
 
+/* HIPPO_DETERMINISTIC=1: every clock the game reads is derived from the instruction count, so
+ * runs are repeatable (interpreter vs recompiled code must then match frame for frame) */
+extern unsigned (*host_virtual_clock)(void);
+static unsigned virtual_clock(void) { return (unsigned)(cpu->insns / 50000); }
+
+/* HIPPO_INPUT="ms:click x y; ms:down VK; ms:up VK; ms:key VK" scripted input, delivered from
+ * PeekMessage (the pump hook) when the game clock (virtual in deterministic mode) passes ms */
+extern unsigned host_time_ms(void);
+static const char *input_script;
+static unsigned input_t0;
+static unsigned input_next;      /* time of the next event (parsed once) */
+static void pump(void) {
+    unsigned now = host_time_ms() - input_t0;
+    if (now < input_next) return;
+    while (input_script && *input_script) {
+        unsigned ms; int x = 0, y = 0, used = 0, extra = 0; char cmd[16];
+        if (sscanf(input_script, " %u:%15s%n", &ms, cmd, &used) < 2) { input_script = NULL; return; }
+        if (now < ms) { input_next = ms; return; }
+        const char *p = input_script + used;
+        if (!strcmp(cmd, "click") || !strcmp(cmd, "move")) sscanf(p, " %d %d%n", &x, &y, &extra);
+        else sscanf(p, " %d%n", &x, &extra);
+        p += extra;
+        if (!strcmp(cmd, "move")) user_input_mouse(x, y, 0, 0);
+        else if (!strcmp(cmd, "click")) { user_input_mouse(x, y, 0, 0); user_input_mouse(x, y, 1, 0); user_input_mouse(x, y, 0, 1); }
+        else if (!strcmp(cmd, "down")) user_input_key(x, 1, 0);
+        else if (!strcmp(cmd, "up")) user_input_key(x, 0, 0);
+        else if (!strcmp(cmd, "key")) { user_input_key(x, 1, 0); user_input_key(x, 0, 0); }
+        while (*p == ' ' || *p == ';') p++;
+        input_script = p;
+    }
+}
+
 int main(int argc, char **argv) {
     if (argc >= 3 && !strcmp(argv[1], "--iso-list")) {
         Iso iso;
@@ -124,6 +160,7 @@ int main(int argc, char **argv) {
     x87_init(c);
     x86_watch_setup();
     cpu = c;
+    if (getenv("HIPPO_DETERMINISTIC")) host_virtual_clock = virtual_clock;
     if (getenv("HIPPO_FRAMES")) max_frames = (unsigned)atoi(getenv("HIPPO_FRAMES"));
     c->cycles = 20000;
 
@@ -132,6 +169,8 @@ int main(int argc, char **argv) {
     if (getenv("HIPPO_SHOT_EVERY")) shot_every = atoi(getenv("HIPPO_SHOT_EVERY"));
     if (shots_dir) u8mkdir(shots_dir);
     user_host.present = present;
+    input_script = getenv("HIPPO_INPUT");
+    if (input_script) { user_host.pump = pump; input_t0 = host_time_ms(); }
     char wdir[600];
     snprintf(wdir, sizeof wdir, "%s/windows", argv[1]);
     u8mkdir(wdir);
@@ -153,12 +192,18 @@ int main(int argc, char **argv) {
         c->brk[1] = ((uint32_t)lzw_cs << 16) | 0x26D1;
         c->nbrk = 2; c->on_brk = on_brk;
     }
+    {
+        char err[4096];
+        if (!recomp_prepare(c, err, sizeof err)) { fprintf(stderr, "recompiler: %s\n", err); return 1; }
+    }
     if (ne_init_dlls()) return 1;
     printf("DLLs initialised\n");
     /* same command line as the original installer's program icon */
     ne_start_exe(exe, "C:\\HIPPOHOP\\T&PHIPPC.BIN");
     x86_run(c);
-    printf("program ended: exit code %d, %llu instructions, %.2f s, %u frames, last frame digest %08X\n",
-           W.exit_code, (unsigned long long)c->insns, (double)(clock() - t0) / CLOCKS_PER_SEC, g_frames, frame_digest);
+    recomp_report(c);
+    printf("program ended: exit code %d, %llu instructions (%llu interpreted), %.2f s, %u frames, last frame digest %08X\n",
+           W.exit_code, (unsigned long long)c->insns, (unsigned long long)c->interp_insns,
+           (double)(clock() - t0) / CLOCKS_PER_SEC, g_frames, frame_digest);
     return 0;
 }

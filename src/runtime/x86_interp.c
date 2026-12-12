@@ -7,8 +7,8 @@
 #include "x86.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
-#define SYNC_CYCLES 20000
 
 typedef struct {
     int mod, reg, rm, mem, seg;
@@ -93,6 +93,7 @@ static void load_seg_checked(X86 *c, int s, uint16_t sel) {
 }
 
 static int far_to(X86 *c, uint16_t sel, uint16_t ip) {
+    c->xfer = 1;
     if (sel <= 3 || !(c->ldt[sel >> 3].flags & DESC_PRESENT)) x86_fatal(c, "far transfer to invalid selector %04X:%04X", sel, ip);
     x86_far_jump(c, sel, ip);
     return x86_cs_is_thunk(c);
@@ -123,7 +124,8 @@ static void bitop(X86 *c, MR *m, int w, int32_t off, int isreg, int op) {
     }
 }
 
-/* Executes one instruction. Returns 1 when control reached a thunk selector. */
+/* Executes one instruction. Returns 1 when control reached a thunk selector. Sets c->xfer when
+ * the instruction transferred control (taken jump, call, return, far transfer). */
 static int step(X86 *c) {
     uint16_t ip0 = c->ip;
     PFX p = { -1, 0, 0, 0 };
@@ -191,7 +193,7 @@ static int step(X86 *c) {
     }
     if (op >= 0x70 && op <= 0x7F) {
         int8_t d = (int8_t)f8(c);
-        if (x86_cond(c, op & 15)) c->ip = (uint16_t)(c->ip + d);
+        if (x86_cond(c, op & 15)) { c->ip = (uint16_t)(c->ip + d); c->xfer = 1; }
         return 0;
     }
     switch (op) {
@@ -299,8 +301,8 @@ static int step(X86 *c) {
         rm_wr(c, &m, shf(c, m.reg, v, n, w), w);
         return 0;
     }
-    case 0xC2: { uint16_t n = f16(c); c->ip = pop16(c); SP_ += n; return 0; }
-    case 0xC3: c->ip = pop16(c); return 0;
+    case 0xC2: { uint16_t n = f16(c); c->ip = pop16(c); SP_ += n; c->xfer = 1; return 0; }
+    case 0xC3: c->ip = pop16(c); c->xfer = 1; return 0;
     case 0xC4: case 0xC5: {
         modrm(c, &p, &m);
         uint32_t off = mrd_(c, m.seg, m.ea, W);
@@ -357,7 +359,7 @@ static int step(X86 *c) {
             if (op == 0xE0) take = take && !c->zf;
             if (op == 0xE1) take = take && c->zf;
         }
-        if (take) c->ip = (uint16_t)(c->ip + d);
+        if (take) { c->ip = (uint16_t)(c->ip + d); c->xfer = 1; }
         return 0;
     }
     case 0xE4: case 0xE5: case 0xEC: case 0xED: {
@@ -370,12 +372,12 @@ static int step(X86 *c) {
         return 0;
     case 0xE8: {
         uint16_t d = W == 4 ? (uint16_t)f32(c) : f16(c);
-        push16(c, c->ip); c->ip = (uint16_t)(c->ip + d);
+        push16(c, c->ip); c->ip = (uint16_t)(c->ip + d); c->xfer = 1;
         return 0;
     }
-    case 0xE9: { uint16_t d = W == 4 ? (uint16_t)f32(c) : f16(c); c->ip = (uint16_t)(c->ip + d); return 0; }
+    case 0xE9: { uint16_t d = W == 4 ? (uint16_t)f32(c) : f16(c); c->ip = (uint16_t)(c->ip + d); c->xfer = 1; return 0; }
     case 0xEA: { uint16_t off = f16(c), sel = f16(c); return far_to(c, sel, off); }
-    case 0xEB: { int8_t d = (int8_t)f8(c); c->ip = (uint16_t)(c->ip + d); return 0; }
+    case 0xEB: { int8_t d = (int8_t)f8(c); c->ip = (uint16_t)(c->ip + d); c->xfer = 1; return 0; }
     case 0xF4: x86_fatal(c, "HLT"); return 0;
     case 0xF5: c->cf ^= 1; return 0;
     case 0xF6: case 0xF7: {
@@ -411,13 +413,13 @@ static int step(X86 *c) {
         }
         if (op == 0xFE) break;
         switch (m.reg) {
-        case 2: { uint16_t t = (uint16_t)rm_rd(c, &m, 2); push16(c, c->ip); c->ip = t; return 0; }
+        case 2: { uint16_t t = (uint16_t)rm_rd(c, &m, 2); push16(c, c->ip); c->ip = t; c->xfer = 1; return 0; }
         case 3: {
             uint16_t off = rd16(c, m.seg, m.ea), sel = rd16(c, m.seg, m.ea + 2);
             push16(c, c->sreg[X86_CS]); push16(c, c->ip);
             return far_to(c, sel, off);
         }
-        case 4: c->ip = (uint16_t)rm_rd(c, &m, 2); return 0;
+        case 4: c->ip = (uint16_t)rm_rd(c, &m, 2); c->xfer = 1; return 0;
         case 5: { uint16_t off = rd16(c, m.seg, m.ea), sel = rd16(c, m.seg, m.ea + 2); return far_to(c, sel, off); }
         case 6: push_w(c, rm_rd(c, &m, W), W); return 0;
         }
@@ -432,7 +434,7 @@ ext: {
     uint8_t o2 = f8(c);
     if (o2 >= 0x80 && o2 <= 0x8F) {
         uint16_t d = W == 4 ? (uint16_t)f32(c) : f16(c);
-        if (x86_cond(c, o2 & 15)) c->ip = (uint16_t)(c->ip + d);
+        if (x86_cond(c, o2 & 15)) { c->ip = (uint16_t)(c->ip + d); c->xfer = 1; }
         return 0;
     }
     if (o2 >= 0x90 && o2 <= 0x9F) { modrm(c, &p, &m); rm_wr(c, &m, (uint32_t)x86_cond(c, o2 & 15), 1); return 0; }
@@ -547,21 +549,91 @@ ext: {
 }
 }
 
-void x86_interpret(X86 *c) {
-    if (x86_cs_is_thunk(c)) return;
+int x86_step(X86 *c) { c->xfer = 0; return step(c); }
+
+/* ---------------------------------------------------------------- helpers for recompiled code */
+void x86_lseg(X86 *c, int s, uint16_t sel) { load_seg_checked(c, s, sel); }
+int x86_far_xfer(X86 *c, uint16_t sel, uint16_t ip) { return far_to(c, sel, ip); }
+
+/* Runs from CS:IP until control comes back to cs:ip with the return address popped
+ * (SP >= sp_min), as a call made through a pointer must. Returns early on c->stop or when a host
+ * return token comes up (the outer run loop owns it). */
+void x86_run_until(X86 *c, uint16_t cs, uint16_t ip, uint16_t sp_min) {
     for (;;) {
         if (c->stop) return;
-        if (c->cycles <= 0) {
-            c->cycles += SYNC_CYCLES;
-            if (c->sync) {
-                c->sync(c);
-                if (c->stop || x86_cs_is_thunk(c)) return;
-            }
+        if (c->sreg[X86_CS] == cs && c->ip == ip && SP_ >= sp_min) return;
+        if (x86_cs_is_thunk(c)) {
+            if (c->sreg[X86_CS] == x86_return_sel) return;
+            c->thunk(c);
+            continue;
         }
+        x86_fn f = x86_entry(c);
+        if (f) f(c); else x86_interpret(c);
+    }
+}
+
+/* a recompiled function was entered at an offset that belongs to another one */
+void x86_enter_other(X86 *c, x86_fn self) {
+    x86_fn f = x86_entry(c);
+    if (!f) { x86_interpret(c); return; }
+    if (f != self && c->tail_depth < 64) { c->tail_depth++; f(c); c->tail_depth--; }
+}
+
+/* Interprets from CS:IP until control reaches a thunk, c->stop is set, or a transfer lands on an
+ * entry of recompiled code (the dispatcher continues there). */
+/* HIPPO_INTERP_PROFILE: where the interpreter is entered while recompiled code exists, and how
+ * many instructions each entry runs (to find code the map misses) */
+#define PROF_N 4096
+static struct { uint32_t at; uint64_t n, insns; } prof[PROF_N];
+static int prof_on = -1;
+static void prof_add(uint32_t at, uint64_t insns) {
+    unsigned h = (at * 2654435761u) >> 20;
+    for (unsigned k = 0; k < PROF_N; k++) {
+        unsigned i = (h + k) & (PROF_N - 1);
+        if (!prof[i].at || prof[i].at == at) { prof[i].at = at; prof[i].n++; prof[i].insns += insns; return; }
+    }
+}
+int x86_interp_profile_entry(int i, uint32_t *at, uint64_t *insns) {
+    if (i < 0 || i >= PROF_N || !prof[i].at) return 0;
+    *at = prof[i].at; *insns = prof[i].insns;
+    return 1;
+}
+void x86_interp_profile_dump(void) {
+    if (prof_on != 1) return;
+    for (int round = 0; round < 40; round++) {
+        int best = -1;
+        for (int i = 0; i < PROF_N; i++) if (prof[i].at && (best < 0 || prof[i].insns > prof[best].insns)) best = i;
+        if (best < 0 || !prof[best].insns) break;
+        fprintf(stderr, "[interp] %04X:%04X entered %llu times, %llu instructions\n", prof[best].at >> 16, prof[best].at & 0xFFFF,
+                (unsigned long long)prof[best].n, (unsigned long long)prof[best].insns);
+        prof[best].insns = 0;
+    }
+}
+
+void x86_interpret(X86 *c) {
+    if (x86_cs_is_thunk(c)) return;
+    if (prof_on < 0) prof_on = getenv("HIPPO_INTERP_PROFILE") != NULL;
+    if (prof_on && c->code_tab) {
+        uint32_t at = ((uint32_t)c->sreg[X86_CS] << 16) | c->ip;
+        uint64_t n0 = c->interp_insns;
+        prof_on = 0;                       /* not re-entrant: measure the outermost run */
+        x86_interpret(c);
+        prof_on = 1;
+        prof_add(at, c->interp_insns - n0);
+        return;
+    }
+    for (;;) {
+        if (c->stop) return;
         if (c->nbrk) {
             uint32_t here = ((uint32_t)c->sreg[X86_CS] << 16) | c->ip;
             for (int k = 0; k < c->nbrk; k++) if (c->brk[k] == here && c->on_brk) c->on_brk(c);
         }
+        c->xfer = 0;
+        c->interp_insns++;
         if (step(c)) return;
+        if (c->xfer) {
+            if (x86_sync_check(c) || x86_cs_is_thunk(c)) return;
+            if (c->code_tab && x86_entry(c)) return;
+        }
     }
 }

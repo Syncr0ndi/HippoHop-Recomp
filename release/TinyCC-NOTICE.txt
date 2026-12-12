@@ -1,0 +1,16 @@
+TinyCC (Tiny C Compiler) - libtcc.dll
+=====================================
+
+This game uses TinyCC as a library to compile its game code on the player's computer: at every
+start it translates the game's original 16-bit code (read from your own copy of the game) to C
+and compiles that in memory.
+
+* libtcc.dll is an unmodified build of TinyCC, licensed under the GNU Lesser General Public
+  License version 2.1 (see TinyCC-LGPL-2.1.txt in this folder).
+* Source code: https://github.com/TinyCC/tinycc
+  Exact version used: commit 0f004a0883c640528d69a006706f867d56c809e5
+  Built for Windows x86-64 (TCC_TARGET_PE, TCC_TARGET_X86_64) with the predefined macros
+  compiled in (CONFIG_TCC_PREDEFS).
+* hippohop.exe uses TinyCC only through libtcc.dll. You may replace libtcc.dll with your own
+  build of TinyCC (same or a compatible version, x86-64, built with LIBTCC_AS_DLL) and the game
+  will use it.

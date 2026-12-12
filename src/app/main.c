@@ -157,6 +157,7 @@ static void handle(const SDL_Event *e) {
  *   HIPPO_INPUT="ms:move x y; ms:click x y; ms:key VK; ms:down VK; ms:up VK; ms:quit"   scripted input, ms after start
  *   HIPPO_STATS=1                      print presented frames per second */
 #include "png_write.h"
+#include "recomp.h"
 static const char *shots_dir, *input_script;
 static uint32_t shot_every = 1000, next_shot, t_start;
 static void save_shot(uint32_t now) {
@@ -333,6 +334,15 @@ int main(int argc, char **argv) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, TITLE, msg, win);
         return 1;
     }
+    {   /* translate the game's code to C and compile it (TinyCC, ~0.3 s) */
+        char err[4096];
+        if (!recomp_prepare(c, err, sizeof err)) {
+            char msg[4400];
+            snprintf(msg, sizeof msg, "Could not build the game code.\n\n%s", err);
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, TITLE, msg, win);
+            return 1;
+        }
+    }
     if (ne_init_dlls()) { SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, TITLE, "The game's libraries failed to start.", win); return 1; }
     shots_dir = getenv("HIPPO_SHOTS");
     if (shots_dir) u8mkdir(shots_dir);
@@ -341,6 +351,7 @@ int main(int argc, char **argv) {
     t_start = SDL_GetTicks();
     ne_start_exe(exe, "C:\\HIPPOHOP\\T&PHIPPC.BIN");   /* the original program icon's command line */
     x86_run(c);
+    recomp_report(c);
 
     cfg.fullscreen = fullscreen;
     config_save(&cfg, ini);

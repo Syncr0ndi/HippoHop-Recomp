@@ -23,7 +23,7 @@ all, so the game no longer starts on a modern PC.
   re-implemented in C on top of SDL2.
 - The game's own scripts and assets run unchanged from your disc.
 
-Details: [docs/PLATFORM.md](docs/PLATFORM.md) · Progress: [docs/ROADMAP.md](docs/ROADMAP.md)
+Details: [docs/PLATFORM.md](docs/PLATFORM.md) · Recompiler: [docs/RECOMP.md](docs/RECOMP.md) · Progress: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Status
 
@@ -32,8 +32,8 @@ Details: [docs/PLATFORM.md](docs/PLATFORM.md) · Progress: [docs/ROADMAP.md](doc
 | Analyse the disc and program format | done |
 | Map the game code (decoder + mapper) | done: 96.4% of 165 KB decoded, 0 conflicts |
 | Module loader, memory model, CPU runtime (interpreter) | done: all DLLs initialise, the game runs |
-| Windows 3.1 API layer (KERNEL, USER, GDI, MMSYSTEM) | in progress: intro and first level render correctly in the headless test |
-| Recompiler (16-bit x86 → C) | next |
+| Windows 3.1 API layer (KERNEL, USER, GDI, MMSYSTEM) | done for everything the game uses so far |
+| Recompiler (16-bit x86 → C) | done: the game runs as native code compiled at start; identical to the interpreter frame for frame ([RECOMP.md](docs/RECOMP.md)) |
 | Game window (SDL2), keyboard/mouse, cursor, sound | done: playable test build |
 | Launcher (pick your `.iso`) | done: first-run setup copies the game files from your image |
 | Release | planned |

@@ -1,0 +1,8 @@
+# Extra roots: MODULE SEGMENT OFFSET(hex). Entries found at run time (code reached only through
+# pointers the static mapper can't follow). Addresses only.
+JUNGLE 2 cc90
+JUNGLE 2 ecbe
+JUNGLE 3 12f0
+JUNGU02 2 0668
+JUNGU02 2 066f
+JUNGU02 2 0d66

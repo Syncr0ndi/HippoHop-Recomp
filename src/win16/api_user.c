@@ -40,6 +40,8 @@ typedef struct {
     char text[128]; uint8_t extra[128];
     int visible;
     int upd; Rect16 upd_r; int upd_erase;
+    uint16_t own_dc;                     /* CS_OWNDC/CS_CLASSDC: one DC kept for the window's life */
+    Rect16 paint_clip; int paint_has_clip;   /* own DC's clip saved by BeginPaint */
 } Wnd16;
 static Wnd16 wnds[MAXWND];
 static uint16_t focus_wnd, capture_wnd, active_wnd;
@@ -187,10 +189,11 @@ static void UpdateWindow(ApiCall *a) {
 static void BeginPaint(ApiCall *a) {
     uint16_t h = arg_w(a); uint8_t *ps = arg_p(a);
     Wnd16 *w = wnd(h);
-    uint16_t hdc = gdi_create_dc(h, 0);
+    uint16_t hdc = w && w->own_dc ? w->own_dc : gdi_create_dc(h, 0);
     DC16 *d = gdi_dc(hdc);
     Rect16 r = { 0, 0, 0, 0 };
     int erase = 0;
+    if (w && w->own_dc) { w->paint_clip = d->clip; w->paint_has_clip = d->has_clip; }
     if (w) {
         r = w->upd ? w->upd_r : (Rect16){ 0, 0, (int16_t)w->w, (int16_t)w->h };
         erase = w->upd_erase;
@@ -209,12 +212,24 @@ static void BeginPaint(ApiCall *a) {
     ret_w(a, hdc);
 }
 static void EndPaint(ApiCall *a) {
-    arg_w(a); uint8_t *ps = arg_p(a);
-    if (ps) gdi_free_dc((uint16_t)(ps[0] | (ps[1] << 8)));
+    Wnd16 *w = wnd(arg_w(a)); uint8_t *ps = arg_p(a);
+    if (ps) {
+        uint16_t hdc = (uint16_t)(ps[0] | (ps[1] << 8));
+        DC16 *d = gdi_dc(hdc);
+        if (w && w->own_dc == hdc) { if (d) { d->clip = w->paint_clip; d->has_clip = w->paint_has_clip; } }
+        else gdi_free_dc(hdc);
+    }
     ret_w(a, 1);
 }
-static void GetDC(ApiCall *a) { uint16_t h = arg_w(a); ret_w(a, gdi_create_dc(wnd(h) ? h : 0, 0)); }
-static void ReleaseDC(ApiCall *a) { arg_w(a); gdi_free_dc(arg_w(a)); ret_w(a, 1); }
+static void GetDC(ApiCall *a) {
+    uint16_t h = arg_w(a); Wnd16 *w = wnd(h);
+    ret_w(a, w && w->own_dc ? w->own_dc : gdi_create_dc(w ? h : 0, 0));
+}
+static void ReleaseDC(ApiCall *a) {
+    Wnd16 *w = wnd(arg_w(a)); uint16_t hdc = arg_w(a);
+    if (!w || w->own_dc != hdc) gdi_free_dc(hdc);     /* a window's own DC is never released */
+    ret_w(a, 1);
+}
 
 static uint8_t brush_index(DC16 *d, uint16_t hbr) {
     static const uint32_t syscolors[] = { 0xC0C0C0, 0x808000, 0x800000, 0x808080, 0xC0C0C0, 0xFFFFFF, 0x000000,
@@ -307,6 +322,7 @@ static void RegisterClass(ApiCall *a) {
         memcpy(&c->icon, wc + 12, 2); memcpy(&c->cursor, wc + 14, 2); memcpy(&c->brush, wc + 16, 2);
         memcpy(&c->menu, wc + 18, 4);
         c->atom = (uint16_t)(0xC000 + i);
+        if (W.trace_api) fprintf(stderr, "[user] class %s style %04X brush %04X\n", c->name, c->style, c->brush);
         ret_w(a, c->atom); return;
     }
     ret_w(a, 0);
@@ -396,6 +412,7 @@ static void CreateWindow(ApiCall *a) {
     wn->hinst = hinst; wn->id = menu;
     if (name_p) snprintf(wn->text, sizeof wn->text, "%s", (char *)x86_farptr(c, name_p));
     uint16_t hwnd = hwnd_of(wn);
+    if (cl->style & 0x60) wn->own_dc = gdi_create_dc(hwnd, 0);   /* CS_OWNDC | CS_CLASSDC */
     if (!active_wnd && !wn->parent) active_wnd = hwnd;
     /* CREATESTRUCT on the caller's stack */
     uint8_t cs[32] = { 0 };
@@ -407,7 +424,7 @@ static void CreateWindow(ApiCall *a) {
     uint32_t ok = send(hwnd, 0x81, 0, csp);                   /* WM_NCCREATE */
     int16_t cr = ok ? (int16_t)send(hwnd, 0x01, 0, csp) : -1; /* WM_CREATE */
     SP_ = sp0;
-    if (!ok || cr == -1) { wn->used = 0; if (active_wnd == hwnd) active_wnd = 0; ret_w(a, 0); return; }
+    if (!ok || cr == -1) { if (wn->own_dc) gdi_free_dc(wn->own_dc); wn->used = 0; if (active_wnd == hwnd) active_wnd = 0; ret_w(a, 0); return; }
     send(hwnd, 0x05, 0, ((uint32_t)(uint16_t)wn->h << 16) | (uint16_t)wn->w);   /* WM_SIZE */
     send(hwnd, 0x03, 0, ((uint32_t)(uint16_t)wn->y << 16) | (uint16_t)wn->x);   /* WM_MOVE */
     if (style & 0x10000000u) {
@@ -424,6 +441,7 @@ static void destroy(uint16_t h) {
     for (int i = 0; i < MAXWND; i++) if (wnds[i].used && wnds[i].parent == h) destroy(hwnd_of(&wnds[i]));
     send(h, 0x02, 0, 0);       /* WM_DESTROY */
     send(h, 0x82, 0, 0);       /* WM_NCDESTROY */
+    if (w->own_dc) { gdi_free_dc(w->own_dc); w->own_dc = 0; }
     w->used = 0;
     if (focus_wnd == h) focus_wnd = 0;
     if (capture_wnd == h) capture_wnd = 0;

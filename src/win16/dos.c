@@ -129,6 +129,7 @@ void win16_dos(X86 *c) {
     case 0x3F: {
         FILE *f = dos_file(BX_);
         if (!f) { fail(c, 6); return; }
+        if (x86_watch_len) x86_watch_check(c, x86_lin(c, X86_DS, DX_), CX_);
         size_t n = fread(c->mem + x86_lin(c, X86_DS, DX_), 1, CX_, f);
         AX_ = (uint16_t)n; ok(c); return;
     }

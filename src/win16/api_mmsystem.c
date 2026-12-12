@@ -222,6 +222,14 @@ static void MmioRead(ApiCall *a) {
     uint16_t h = arg_w(a); uint32_t buf = arg_l(a); int32_t n = (int32_t)arg_l(a);
     FILE *f = dos_file(h - 0x100);
     if (!f || n < 0) { ret_l(a, 0xFFFFFFFFu); return; }
+    if (x86_watch_len) x86_watch_check(C, x86_far(C, buf), (uint32_t)n);
+    if (W.trace_api || getenv("HIPPO_MEMCHECK")) {
+        uint16_t sel = (uint16_t)(buf >> 16), h = global_handle(sel);
+        uint32_t lin = x86_far(C, buf), base = h ? global_base(h) : 0, size = h ? global_size(h) : 0;
+        if (!h || lin + (uint32_t)n > base + size)
+            fprintf(stderr, "[memcheck] mmioRead %04X:%04X len %X overruns block %04X (base %X size %X, over by %X)\n",
+                    sel, (uint16_t)buf, n, h, base, size, lin + (uint32_t)n - base - size);
+    }
     ret_l(a, (uint32_t)fread(x86_farptr(C, buf), 1, (size_t)n, f));
 }
 static void MmioWrite(ApiCall *a) {

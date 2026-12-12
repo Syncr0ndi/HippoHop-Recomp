@@ -31,8 +31,10 @@ Details: [docs/PLATFORM.md](docs/PLATFORM.md) · Progress: [docs/ROADMAP.md](doc
 |---|---|
 | Analyse the disc and program format | done |
 | Map the game code (decoder + mapper) | done: 96.4% of 165 KB decoded, 0 conflicts |
-| Module loader, memory model, recompiler, runtime | next |
-| Windows 3.1 API layer on SDL2 | planned |
+| Module loader, memory model, CPU runtime (interpreter) | done: all DLLs initialise, the game runs |
+| Windows 3.1 API layer (KERNEL, USER, GDI, MMSYSTEM) | in progress: intro and first level render correctly in the headless test |
+| Recompiler (16-bit x86 → C) | next |
+| Game window, input, sound effects | planned |
 | Launcher (pick your `.iso`) and release | planned |
 
 ## Building the tools

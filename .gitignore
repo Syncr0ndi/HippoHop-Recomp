@@ -17,6 +17,7 @@ screenshots-local/
 *.bmp
 *.png
 !docs/img/*.svg
+!docs/images/*.png
 
 # --- Build output ---
 out/

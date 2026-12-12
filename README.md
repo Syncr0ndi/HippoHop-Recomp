@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/written%20in-C-555555?style=for-the-badge" alt="Written in C">
 </p>
 
-<!-- Screenshots are not included on purpose: they would be Disney's artwork. -->
+<!-- Game screenshots are not included on purpose: they would be Disney's artwork. The setup window is this project's own. -->
 
 > [!IMPORTANT]
 > **This project contains no game data.** You need your own copy of the original Windows CD,
@@ -54,6 +54,11 @@
    you're ready to play. Your image is only read &mdash; never changed, moved or deleted.
 
 From then on the game starts straight away.
+
+<p align="center">
+  <img src="docs/images/setup-window.png" alt="The first-start setup window" width="480"><br>
+  <sub>The setup window you see on the first start.</sub>
+</p>
 
 > [!TIP]
 > Windows may show *"Windows protected your PC"* for a newly downloaded program. Click
